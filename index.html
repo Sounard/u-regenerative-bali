@@ -150,6 +150,26 @@
   .checklist .h{color:var(--ink);font-weight:500;padding-left:0;margin-top:12px}
   .checklist .h:before{display:none}
 
+  /* PLANNING LANES */
+  .lanes{display:flex;flex-direction:column;gap:18px;margin-top:34px}
+  .lane{border:1px solid var(--line);border-radius:16px;padding:24px;background:rgba(10,23,20,.5)}
+  .lane.grand{border-color:rgba(230,191,124,.42);background:linear-gradient(160deg,rgba(230,191,124,.07),rgba(10,23,20,.5))}
+  .lane-h{display:flex;flex-direction:column;gap:3px}
+  .lane-k{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold)}
+  .lane.reef .lane-k{color:var(--aqua)}
+  .lane-h b{font-family:var(--serif);font-weight:400;font-size:1.45rem}
+  .lane p{font-size:.95rem;color:var(--dim);margin-top:12px;max-width:74ch}
+  .chain{display:flex;flex-wrap:wrap;align-items:flex-start;margin-top:20px}
+  .node{position:relative;display:flex;flex-direction:column;align-items:center;gap:9px;flex:1;min-width:92px;padding-bottom:4px}
+  .node:not(:last-child):after{content:"";position:absolute;top:20px;left:50%;width:100%;height:2px;background:rgba(230,191,124,.5);z-index:0}
+  .node span{position:relative;z-index:1;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;
+    font-family:var(--serif);font-size:.95rem;background:#0a1714;border:2px solid var(--c);color:var(--c)}
+  .node em{font-style:normal;font-size:12px;color:var(--dim);text-align:center}
+  .qrow{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px}
+  @media(max-width:720px){.qrow{grid-template-columns:1fr}}
+  .quest{border:1px solid var(--line);border-left:3px solid var(--c);border-radius:12px;padding:14px 16px}
+  .quest b{display:block;font-size:.95rem}
+  .quest span{font-size:.82rem;color:var(--dim)}
   footer{padding:10vh 6vw 7vh;text-align:center;border-top:1px solid var(--line)}
   footer img{height:30px;margin:0 auto 18px;opacity:.9}
   footer .fm{font-family:var(--serif);font-style:italic;font-size:1.3rem;color:var(--ink)}
@@ -207,6 +227,44 @@
   <p class="intro-p">Eleven sites descending from Mount Batur to the reef at Padang Bai. Tap any location to open it, then scroll on to travel them one by one.</p>
   <div id="map"></div>
   <div class="addr-list" id="addr-list"></div>
+</section>
+
+<!-- PLANNING -->
+<section class="sec" id="days">
+  <div class="tag">Planning</div>
+  <h2 class="serif">The shape of the days.</h2>
+  <p class="intro-p">Two rhythms. Most days the morning belongs to the reef and the afternoon to a short quest nearby. The volcano and the north are the exception: one long push, best split by a night in Munduk.</p>
+  <div class="lanes">
+
+    <div class="lane reef">
+      <div class="lane-h"><span class="lane-k">Most mornings · 08:00 to 14:00</span><b>The reef, with Livingseas</b></div>
+      <p>Dives on Leon's schedule, first three days for certification. This is the anchor of the trip and the core of the footage. Site XI.</p>
+    </div>
+
+    <div class="lane grand">
+      <div class="lane-h"><span class="lane-k">One long day · pre-dawn to dusk</span><b>The Grand Northern Traverse</b></div>
+      <div class="chain">
+        <div class="node" style="--c:#e0894f"><span>I</span><em>Batur</em></div>
+        <div class="node" style="--c:#5fb3a3"><span>II</span><em>Bedugul</em></div>
+        <div class="node" style="--c:#46c6b6"><span>III</span><em>Banyumala</em></div>
+        <div class="node" style="--c:#5aa06a"><span>IV</span><em>Munduk</em></div>
+        <div class="node" style="--c:#3f8f6f"><span>V</span><em>Sekumpul</em></div>
+        <div class="node" style="--c:#47b0c2"><span>VI</span><em>Aling-Aling</em></div>
+      </div>
+      <p>A 04:00 summit start, then west and north through the highlands: volcano, cloud forest, two spring falls, the seven-fall gorge, and the canyoning river. A private driver for the whole day. Run it as one arc, or split it with a night in Munduk after site IV so nothing is rushed. This is the only part of the trip that takes a full day away from the reef.</p>
+    </div>
+
+    <div class="lane quests">
+      <div class="lane-h"><span class="lane-k">Afternoons · 2 to 4 hours</span><b>Quests from base</b></div>
+      <div class="qrow">
+        <div class="quest" style="--c:#d8b45a"><b>VII · Sidemen</b><span>2 to 3h · subak terraces &amp; Agung</span></div>
+        <div class="quest" style="--c:#6fae7f"><b>VIII + IX · Cepung &amp; Tibumana</b><span>half-day pair · canyon light &amp; veil</span></div>
+        <div class="quest" style="--c:#b98ac0"><b>X · Tenganan &amp; coast</b><span>2 to 3h · old village to reef</span></div>
+      </div>
+      <p>Each one clips onto a dive day, after the morning briefing, reached by scooter from Padang Bai. No day off the reef required.</p>
+    </div>
+
+  </div>
 </section>
 
 <!-- DESCENT -->
@@ -411,6 +469,20 @@ SITES.forEach((s,i)=>{
   markers[i]=m;bounds.push(s.coords);
 });
 map.fitBounds(bounds,{padding:[50,50]});
+/* draw the two rhythms: grand traverse (solid) + afternoon spokes (dashed) */
+const P=i=>SITES[i].coords;
+L.polyline([P(0),P(1),P(2),P(3),P(4),P(5)],{color:'#e6bf7c',weight:3,opacity:.85}).addTo(map);
+const dash={color:'#46c6b6',weight:2,opacity:.75,dashArray:'2,8'};
+L.polyline([P(10),P(6)],dash).addTo(map);
+L.polyline([P(10),P(7),P(8)],dash).addTo(map);
+L.polyline([P(10),P(9)],dash).addTo(map);
+const legend=L.control({position:'bottomleft'});
+legend.onAdd=()=>{const d=L.DomUtil.create('div');
+  d.innerHTML=`<div style="background:rgba(6,16,14,.88);border:1px solid rgba(244,241,232,.14);border-radius:10px;padding:10px 12px;font:12px Inter,sans-serif;color:#f4f1e8;line-height:1.9">
+    <div><span style="display:inline-block;width:22px;border-top:3px solid #e6bf7c;vertical-align:middle;margin-right:8px"></span>Grand traverse · one long day</div>
+    <div><span style="display:inline-block;width:22px;border-top:2px dashed #46c6b6;vertical-align:middle;margin-right:8px"></span>Afternoon quest from base</div></div>`;
+  return d;};
+legend.addTo(map);
 const al=document.getElementById('addr-list');
 SITES.forEach((s,i)=>{
   const d=document.createElement('div');d.className='addr';
