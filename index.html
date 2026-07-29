@@ -3,564 +3,453 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>U‑Regenerative · Bali Field Mission — Ridge to Reef</title>
+<title>U-Regenerative · Bali Field Mission</title>
+<meta name="description" content="Ridge to Reef: a field documentation journey through Bali's living systems, from volcanic summit to coral reef, with the Livingseas Foundation." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 <style>
   :root{
-    --ink:#e8f1ee; --ink-dim:#9fb4ad; --bg:#05100e; --bg2:#081c18;
-    --gold:#e9c46a; --teal:#2a9d8f; --deep:#0b2a25;
-    --coast:#39a0ca; --forest:#3d8b5f; --agro:#c9a227; --volcanic:#d1603d;
-    --human:#b07bac; --montane:#5fb0a3;
-    --card:#0a201c; --line:rgba(233,196,106,.18);
-    --sans:"Helvetica Neue",Arial,sans-serif;
+    --bg:#06100e; --panel:#0a1714; --ink:#f4f1e8; --dim:#a2b1a7;
+    --aqua:#46c6b6; --gold:#e6bf7c; --line:rgba(244,241,232,.14);
+    --serif:"Fraunces",Georgia,serif; --sans:"Inter",system-ui,sans-serif;
   }
   *{box-sizing:border-box;margin:0;padding:0}
   html{scroll-behavior:smooth}
-  body{background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.6;overflow-x:hidden}
-  a{color:var(--gold);text-decoration:none}
-  ::selection{background:var(--teal);color:#04110e}
+  body{background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  img{display:block;max-width:100%}
+  a{color:inherit;text-decoration:none}
+  ::selection{background:var(--aqua);color:#04110e}
+  .serif{font-family:var(--serif)}
 
-  /* progress bar */
-  #progress{position:fixed;top:0;left:0;height:3px;width:0;z-index:9999;
-    background:linear-gradient(90deg,var(--coast),var(--montane),var(--forest),var(--agro),var(--volcanic))}
+  #progress{position:fixed;top:0;left:0;height:2px;width:0;z-index:2000;background:linear-gradient(90deg,var(--aqua),var(--gold))}
 
-  /* top nav */
-  nav{position:fixed;top:0;left:0;right:0;z-index:900;display:flex;justify-content:space-between;
-    align-items:center;padding:14px 24px;backdrop-filter:blur(10px);
-    background:linear-gradient(180deg,rgba(5,16,14,.85),rgba(5,16,14,0));font-size:13px;letter-spacing:.14em}
-  nav .brand{font-weight:700;text-transform:uppercase;color:var(--gold)}
-  nav .links{display:flex;gap:18px;text-transform:uppercase;color:var(--ink-dim)}
-  nav .links a:hover{color:var(--ink)}
-  @media(max-width:720px){nav .links{display:none}}
-
-  section{padding:9vh 6vw;position:relative}
-  .wrap{max-width:1080px;margin:0 auto}
-  .eyebrow{font-size:12px;letter-spacing:.32em;text-transform:uppercase;color:var(--gold);margin-bottom:14px}
-  h1{font-size:clamp(2.4rem,7vw,5.4rem);line-height:1.02;font-weight:800;letter-spacing:-.02em}
-  h2{font-size:clamp(1.7rem,4vw,3rem);line-height:1.05;font-weight:800;letter-spacing:-.01em;margin-bottom:18px}
-  h3{font-size:1.15rem;letter-spacing:.02em;margin-bottom:8px}
-  p.lead{font-size:clamp(1.05rem,1.8vw,1.3rem);color:var(--ink-dim);max-width:60ch}
+  /* NAV */
+  nav{position:fixed;top:0;left:0;right:0;z-index:1500;display:flex;justify-content:space-between;align-items:center;
+    padding:18px 28px;transition:background .4s,padding .4s;
+    background:linear-gradient(180deg,rgba(6,16,14,.55),transparent)}
+  nav.solid{background:rgba(6,16,14,.9);backdrop-filter:blur(12px);padding:12px 28px;border-bottom:1px solid var(--line)}
+  nav .logo{height:26px;width:auto;opacity:.96}
+  nav .wordmark{font-family:var(--serif);font-size:18px;letter-spacing:.02em;display:none}
+  nav .navlinks{display:flex;gap:22px;font-size:13px;letter-spacing:.02em;color:var(--ink)}
+  nav .navlinks a{opacity:.8;transition:.2s}
+  nav .navlinks a:hover{opacity:1;color:var(--aqua)}
+  @media(max-width:640px){nav .navlinks a.hidephone{display:none}}
 
   /* HERO */
-  #hero{min-height:100vh;display:flex;flex-direction:column;justify-content:center;
-    background:
-     radial-gradient(1200px 700px at 78% -10%,rgba(42,157,143,.35),transparent 60%),
-     radial-gradient(900px 600px at 10% 110%,rgba(209,96,61,.28),transparent 55%),
-     linear-gradient(160deg,#04120f 0%,#071b17 55%,#0a2521 100%)}
-  #hero h1 span{background:linear-gradient(90deg,var(--coast),var(--montane),var(--agro),var(--volcanic));
-    -webkit-background-clip:text;background-clip:text;color:transparent}
-  .hero-meta{display:flex;flex-wrap:wrap;gap:26px;margin-top:34px;font-size:14px;color:var(--ink-dim)}
-  .hero-meta b{color:var(--ink);display:block;font-size:16px;letter-spacing:.02em}
-  .scrollcue{margin-top:52px;font-size:12px;letter-spacing:.3em;color:var(--ink-dim);text-transform:uppercase;
-    animation:bob 2.4s ease-in-out infinite}
-  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(6px)}}
+  .hero{position:relative;height:100vh;min-height:640px;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden}
+  .hero .bg,.panel-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .hero .grain,.panel .grain{position:absolute;inset:0;pointer-events:none;opacity:.5;
+    background:radial-gradient(120% 90% at 50% 0%,transparent 40%,rgba(0,0,0,.55) 100%)}
+  .hero .scrim{position:absolute;inset:0;background:
+    linear-gradient(180deg,rgba(6,16,14,.5) 0%,transparent 28%,transparent 45%,rgba(6,16,14,.55) 80%,rgba(6,16,14,.96) 100%)}
+  .hero-inner{position:relative;padding:0 6vw 8vh;max-width:1100px}
+  .kicker{font-size:13px;letter-spacing:.34em;text-transform:uppercase;color:var(--gold);margin-bottom:20px}
+  .hero h1{font-family:var(--serif);font-weight:300;font-size:clamp(3rem,10vw,7.5rem);line-height:.94;letter-spacing:-.02em}
+  .hero h1 em{font-style:italic;color:var(--aqua)}
+  .hero .sub{font-family:var(--serif);font-style:italic;font-size:clamp(1.2rem,2.6vw,1.8rem);color:var(--ink);opacity:.9;margin-top:16px}
+  .hero .meta{margin-top:26px;font-size:13.5px;letter-spacing:.03em;color:var(--dim);display:flex;flex-wrap:wrap;gap:8px 20px}
+  .hero .meta b{color:var(--ink);font-weight:500}
+  .cue{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--dim);animation:bob 2.6s ease-in-out infinite;z-index:3}
+  @keyframes bob{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,7px)}}
 
-  /* journey stages */
-  .stages{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:34px}
-  .stage{border:1px solid var(--line);border-radius:14px;padding:20px 18px;background:var(--card)}
-  .stage .n{font-size:12px;letter-spacing:.2em;color:var(--gold)}
-  .stage h3{margin-top:8px;font-size:1.05rem}
-  .stage p{font-size:.9rem;color:var(--ink-dim)}
-  @media(max-width:720px){.stages{grid-template-columns:1fr 1fr}}
+  /* INTRO */
+  .intro{position:relative;min-height:96vh;display:flex;align-items:center;overflow:hidden}
+  .intro .scrim{position:absolute;inset:0;background:linear-gradient(90deg,rgba(6,16,14,.94),rgba(6,16,14,.55) 60%,rgba(6,16,14,.35))}
+  .intro-inner{position:relative;padding:12vh 6vw;max-width:820px}
+  .intro h2{font-family:var(--serif);font-weight:300;font-size:clamp(1.9rem,4.4vw,3.4rem);line-height:1.08;letter-spacing:-.01em}
+  .intro p{margin-top:22px;font-size:clamp(1.05rem,1.7vw,1.28rem);color:#d9e0d8;max-width:60ch}
+  .intro .lede{color:var(--aqua)}
 
-  /* pathway legend */
-  .paths{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
-  .chip{font-size:12px;letter-spacing:.05em;padding:7px 13px;border-radius:100px;border:1px solid var(--line);
-    display:inline-flex;align-items:center;gap:8px;color:var(--ink)}
-  .dot{width:9px;height:9px;border-radius:50%}
+  /* PANELS */
+  .panel{position:relative;height:100vh;min-height:620px;overflow:hidden;display:flex;align-items:flex-end}
+  .panel .scrim{position:absolute;inset:0;background:
+    linear-gradient(180deg,rgba(6,16,14,.35) 0%,transparent 30%,transparent 42%,rgba(6,16,14,.72) 82%,rgba(6,16,14,.97) 100%)}
+  .panel .tint{position:absolute;inset:0;mix-blend-mode:soft-light;opacity:.4;background:linear-gradient(180deg,transparent 55%,var(--accent))}
+  .panel-img{transform:scale(1.08);transition:transform 9s ease-out}
+  .panel.active .panel-img{transform:scale(1.0)}
+  .panel-body{position:relative;padding:0 6vw 9vh;max-width:900px;opacity:0;transform:translateY(34px);transition:opacity .9s ease,transform .9s ease}
+  .panel.active .panel-body{opacity:1;transform:none}
+  .pnum{font-family:var(--serif);font-size:15px;letter-spacing:.3em;color:var(--accent);margin-bottom:14px}
+  .peyebrow{font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:var(--dim);margin-bottom:14px}
+  .ptag{font-family:var(--serif);font-weight:300;font-size:clamp(2.1rem,6vw,4.4rem);line-height:1;letter-spacing:-.02em}
+  .phook{margin-top:16px;font-size:clamp(1rem,1.7vw,1.22rem);color:#d9e0d8;max-width:52ch}
+  .explore{margin-top:26px;display:inline-flex;align-items:center;gap:10px;background:none;border:1px solid var(--line);
+    color:var(--ink);font-family:var(--sans);font-size:13px;letter-spacing:.14em;text-transform:uppercase;padding:13px 22px;
+    border-radius:100px;cursor:pointer;transition:.25s}
+  .explore:hover{border-color:var(--accent);background:var(--accent);color:#05100d}
+  .explore .arw{transition:transform .25s}
+  .explore:hover .arw{transform:translateX(4px)}
 
-  /* SITES */
-  .site{border-top:1px solid var(--line);padding:8vh 0;position:relative;opacity:0;transform:translateY(40px);
-    transition:opacity .8s ease,transform .8s ease}
-  .site.in{opacity:1;transform:none}
-  .site-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:start}
-  @media(max-width:860px){.site-grid{grid-template-columns:1fr}}
-  .site-index{font-size:clamp(3rem,9vw,6rem);font-weight:800;line-height:.8;color:transparent;
-    -webkit-text-stroke:1.5px var(--accent);opacity:.55}
-  .biome-badge{display:inline-block;font-size:12px;letter-spacing:.18em;text-transform:uppercase;
-    padding:6px 12px;border-radius:6px;color:#04110e;font-weight:700;background:var(--accent);margin:12px 0}
-  .site h2{color:var(--ink)}
-  .site .area{color:var(--accent);font-size:14px;letter-spacing:.14em;text-transform:uppercase}
-  .science{margin:14px 0;color:var(--ink-dim)}
-  .science b{color:var(--ink)}
+  /* OVERLAY */
+  .overlay{position:fixed;inset:0;z-index:1800;display:none}
+  .overlay.open{display:block;animation:fade .3s ease}
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+  .overlay .obg{position:absolute;inset:0;object-fit:cover;width:100%;height:100%;filter:blur(14px) brightness(.4) saturate(1.1);transform:scale(1.1)}
+  .overlay .oveil{position:absolute;inset:0;background:rgba(5,13,11,.72)}
+  .osheet{position:relative;height:100%;overflow-y:auto;display:flex;justify-content:center}
+  .ocard{position:relative;width:min(860px,92vw);margin:11vh 0 8vh;padding:0 4px;animation:rise .5s cubic-bezier(.2,.7,.2,1)}
+  @keyframes rise{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
+  .oclose{position:fixed;top:20px;right:24px;z-index:5;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);
+    background:rgba(6,16,14,.6);backdrop-filter:blur(8px);color:var(--ink);font-size:20px;cursor:pointer}
+  .oclose:hover{border-color:var(--aqua);color:var(--aqua)}
+  .o-eyebrow{font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:var(--accent)}
+  .ocard h3{font-family:var(--serif);font-weight:300;font-size:clamp(2rem,5vw,3.2rem);line-height:1;letter-spacing:-.02em;margin:12px 0}
+  .obiome{display:inline-block;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#05100d;background:var(--accent);padding:6px 12px;border-radius:6px}
+  .oscience{margin:20px 0;font-size:1.08rem;color:#dde3db;line-height:1.7}
+  .ogrid{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:8px 0 24px}
+  .ogrid div{background:rgba(10,23,20,.85);padding:14px 16px}
+  .ogrid .k{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
+  .ogrid .v{font-size:14px;margin-top:5px}
+  @media(max-width:640px){.ogrid{grid-template-columns:1fr 1fr}}
+  .oshots{margin-top:6px}
+  .oshots .lbl{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-bottom:12px}
+  .oshots li{list-style:none;padding:10px 0 10px 24px;position:relative;border-bottom:1px solid rgba(255,255,255,.07);color:#e6ebe4}
+  .oshots li:before{content:"";position:absolute;left:2px;top:18px;width:8px;height:8px;border-radius:50%;background:var(--accent)}
+  .ochips{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+  .ochip{font-size:11.5px;letter-spacing:.04em;border:1px solid var(--line);border-radius:100px;padding:6px 13px;color:var(--dim)}
+  .omap{display:inline-block;margin-top:24px;font-size:13px;letter-spacing:.1em;color:var(--accent);border-bottom:1px solid var(--accent);padding-bottom:3px}
 
-  .logi{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);
-    border-radius:12px;overflow:hidden;margin-top:6px}
-  .logi div{background:var(--card);padding:12px 14px}
-  .logi .k{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-dim)}
-  .logi .v{font-size:14px;color:var(--ink);margin-top:3px}
+  /* SECTION shell */
+  .sec{padding:13vh 6vw;position:relative;max-width:1180px;margin:0 auto}
+  .sec .tag{font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);margin-bottom:16px}
+  .sec h2{font-family:var(--serif);font-weight:300;font-size:clamp(2rem,5vw,3.4rem);line-height:1.05;letter-spacing:-.01em}
+  .sec .intro-p{margin-top:18px;font-size:1.1rem;color:var(--dim);max-width:64ch}
 
-  .shots{margin-top:20px}
-  .shots h4{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-bottom:10px}
-  .shots li{list-style:none;padding:8px 0 8px 22px;position:relative;color:var(--ink);font-size:.95rem;border-bottom:1px dashed rgba(255,255,255,.06)}
-  .shots li:before{content:"◈";position:absolute;left:0;color:var(--accent)}
-  .flag{margin-top:16px;border-left:3px solid var(--volcanic);background:rgba(209,96,61,.08);
-    padding:12px 16px;border-radius:0 10px 10px 0;font-size:.9rem;color:#f0cabb}
-  .maplink{display:inline-block;margin-top:14px;font-size:13px;letter-spacing:.08em;border:1px solid var(--accent);
-    color:var(--accent);padding:8px 14px;border-radius:100px}
-  .maplink:hover{background:var(--accent);color:#04110e}
-  .tag-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-
-  /* MAP */
-  #map{height:66vh;border-radius:16px;border:1px solid var(--line);margin-top:24px}
-  .leaflet-popup-content-wrapper{background:#0a201c;color:var(--ink);border-radius:12px}
+  #map{height:70vh;border-radius:18px;border:1px solid var(--line);margin-top:30px;overflow:hidden}
+  .leaflet-popup-content-wrapper{background:#0b1a16;color:var(--ink);border-radius:12px}
   .leaflet-popup-content{margin:12px 14px;font-family:var(--sans)}
-  .leaflet-popup-tip{background:#0a201c}
-  .pop b{color:var(--gold)}
-  .addr-list{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:26px}
-  @media(max-width:720px){.addr-list{grid-template-columns:1fr}}
-  .addr{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--card);cursor:pointer;transition:.25s}
-  .addr:hover{border-color:var(--accent2);transform:translateY(-2px)}
-  .addr .nm{font-weight:700;color:var(--ink)}
-  .addr .co{font-size:12px;color:var(--ink-dim);font-family:monospace;margin-top:4px}
+  .leaflet-popup-tip{background:#0b1a16}
+  .pop b{font-family:var(--serif);font-size:16px}
+  .addr-list{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:26px}
+  @media(max-width:820px){.addr-list{grid-template-columns:1fr 1fr}}
+  @media(max-width:520px){.addr-list{grid-template-columns:1fr}}
+  .addr{border:1px solid var(--line);border-radius:12px;padding:13px 15px;cursor:pointer;transition:.25s;background:rgba(10,23,20,.5)}
+  .addr:hover{transform:translateY(-2px);border-color:var(--aqua)}
+  .addr .nm{font-size:14px}
+  .addr .co{font-size:11px;color:var(--dim);font-family:ui-monospace,monospace;margin-top:4px}
 
-  /* tables */
-  table{width:100%;border-collapse:collapse;margin-top:20px;font-size:.92rem}
-  th,td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--line)}
-  th{color:var(--gold);font-size:12px;letter-spacing:.14em;text-transform:uppercase}
-  td.num{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink)}
-  tr.total td{border-top:2px solid var(--gold);font-weight:700;color:var(--ink)}
+  /* FIELD NOTES */
+  .notes{display:grid;grid-template-columns:1.15fr 1fr 1fr;gap:22px;margin-top:36px}
+  @media(max-width:900px){.notes{grid-template-columns:1fr}}
+  .card{border:1px solid var(--line);border-radius:16px;padding:24px;background:rgba(10,23,20,.5)}
+  .card h3{font-family:var(--serif);font-weight:400;font-size:1.4rem;margin-bottom:14px}
+  table{width:100%;border-collapse:collapse;font-size:.9rem}
+  td{padding:8px 0;border-bottom:1px solid var(--line);color:var(--dim)}
+  td.n{text-align:right;color:var(--ink);font-variant-numeric:tabular-nums}
+  tr.tot td{border-top:1px solid var(--gold);border-bottom:none;color:var(--ink);font-weight:600;padding-top:11px}
+  .tier{border-top:1px solid var(--line);padding:13px 0}
+  .tier:first-of-type{border-top:none}
+  .tier .tn{display:flex;justify-content:space-between;align-items:baseline}
+  .tier .tn b{font-weight:600}
+  .tier .tn span{color:var(--aqua);font-variant-numeric:tabular-nums}
+  .tier p{font-size:.86rem;color:var(--dim);margin-top:4px}
+  .checklist li{list-style:none;padding:8px 0 8px 24px;position:relative;font-size:.92rem;color:var(--dim)}
+  .checklist li:before{content:"";position:absolute;left:0;top:13px;width:11px;height:11px;border:1px solid var(--aqua);border-radius:3px}
+  .checklist .h{color:var(--ink);font-weight:500;padding-left:0;margin-top:12px}
+  .checklist .h:before{display:none}
 
-  /* checklist */
-  .checks{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin-top:22px}
-  @media(max-width:720px){.checks{grid-template-columns:1fr}}
-  .checks h3{color:var(--teal)}
-  .checks li{list-style:none;padding:7px 0 7px 26px;position:relative;color:var(--ink-dim);font-size:.94rem}
-  .checks li:before{content:"";position:absolute;left:0;top:12px;width:12px;height:12px;border:1px solid var(--teal);border-radius:3px}
-
-  .tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:28px}
-  @media(max-width:900px){.tiers{grid-template-columns:1fr}}
-  .tier{border:1px solid var(--line);border-radius:16px;background:var(--card);padding:22px;display:flex;flex-direction:column}
-  .tier.mid{border-color:rgba(95,176,163,.55)}
-  .tier.pro{border-color:rgba(233,196,106,.5);background:linear-gradient(170deg,rgba(233,196,106,.06),var(--card))}
-  .tier .tag{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold)}
-  .tier .tname{font-size:1.3rem;font-weight:800;margin-top:4px}
-  .tier .price{font-size:1.5rem;font-weight:800;color:var(--ink);margin:12px 0 2px}
-  .tier .price small{font-size:.6rem;color:var(--ink-dim);letter-spacing:.14em}
-  .tier .best{display:inline-block;font-size:10px;letter-spacing:.12em;text-transform:uppercase;background:var(--teal);color:#04110e;padding:3px 9px;border-radius:100px;font-weight:700;margin-bottom:10px}
-  .tier .row{border-top:1px solid var(--line);padding:11px 0}
-  .tier .row .rk{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--teal)}
-  .tier .row .rv{font-size:.9rem;color:var(--ink);margin-top:3px}
-  .tier .verdict{margin-top:auto;padding-top:15px;font-size:.87rem;color:var(--ink-dim);font-style:italic}
-  footer{padding:7vh 6vw;color:var(--ink-dim);font-size:13px;border-top:1px solid var(--line);text-align:center}
-  .callout{border:1px solid var(--line);background:linear-gradient(160deg,rgba(42,157,143,.12),rgba(11,42,37,.4));
-    border-radius:16px;padding:26px 28px;margin-top:26px}
+  footer{padding:10vh 6vw 7vh;text-align:center;border-top:1px solid var(--line)}
+  footer img{height:30px;margin:0 auto 18px;opacity:.9}
+  footer .fm{font-family:var(--serif);font-style:italic;font-size:1.3rem;color:var(--ink)}
+  footer .fs{margin-top:14px;font-size:12.5px;color:var(--dim);max-width:60ch;margin-left:auto;margin-right:auto;line-height:1.7}
 </style>
 </head>
 <body>
 <div id="progress"></div>
-<nav>
-  <div class="brand">◐ U‑Regenerative · Bali</div>
-  <div class="links">
-    <a href="#brief">Brief</a><a href="#spine">Narrative</a><a href="#sites">Biomes</a>
-    <a href="#map-sec">Map</a><a href="#budget">Budget</a><a href="#gear">Gear</a><a href="#prep">Prep</a>
+
+<nav id="nav">
+  <a href="#top" style="display:flex;align-items:center;gap:10px">
+    <img class="logo" src="https://u-regenerative.com/assets/u-regenerative-logo-horizontal.png" alt="U-Regenerative"
+      onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
+    <span class="wordmark serif">U-Regenerative</span>
+  </a>
+  <div class="navlinks">
+    <a href="#descent" class="hidephone">The descent</a>
+    <a href="#map-sec">Map</a>
+    <a href="#field">Field notes</a>
   </div>
 </nav>
 
 <!-- HERO -->
-<section id="hero">
-  <div class="wrap">
-    <div class="eyebrow">Field Mission 01 · Bali, Indonesia · 5–19 Aug 2026</div>
-    <h1>Ridge to Reef<br><span>The Water Journey</span></h1>
-    <p class="lead" style="margin-top:22px">A field-documentation traverse for U‑Regenerative — capturing Bali's living systems from volcanic summit to coral reef, in partnership with the Livingseas Foundation. One island, one water cycle, nine biomes — including four waterfalls.</p>
-    <div class="hero-meta">
-      <div><b>Padang Bai</b>Base &amp; HQ (East Bali)</div>
-      <div><b>Livingseas Foundation</b>Marine partner · Leon's team</div>
-      <div><b>Field + Visual Doc</b>Your role · underwater lead</div>
-      <div><b>6 half‑days</b>Terrestrial biome capture</div>
+<header class="hero" id="top">
+  <img class="bg" alt="Coral reef" src="https://loremflickr.com/1920/1280/coral,reef?lock=3">
+  <div class="scrim"></div><div class="grain"></div>
+  <div class="hero-inner">
+    <div class="kicker">Bali Field Mission · August 2026</div>
+    <h1 class="serif">Ridge to <em>Reef</em></h1>
+    <div class="sub">Following one drop of water from the summit to the sea.</div>
+    <div class="meta">
+      <span><b>U-Regenerative</b> field documentation</span>
+      <span><b>Livingseas Foundation</b> marine partner</span>
+      <span><b>11 sites</b> · volcano to coral</span>
     </div>
-    <div class="scrollcue">Scroll to descend the watershed ↓</div>
+  </div>
+  <div class="cue">Scroll to descend</div>
+</header>
+
+<!-- INTRO -->
+<section class="intro">
+  <img class="panel-img" alt="Rainforest mist" src="https://loremflickr.com/1920/1280/rainforest,mist?lock=6" style="transform:none;transition:none">
+  <div class="scrim"></div>
+  <div class="intro-inner">
+    <h2 class="serif">Bali is a single living system, and water is what threads it together.</h2>
+    <p class="lede">Rain gathers on the volcano, condenses in the cloud forest, and is shared for a thousand years through the temple-fed rice terraces before it falls through jungle canyons to the reef.</p>
+    <p>This is the story U-Regenerative was built to tell: how ecosystems connect, and how people restore them. Over three weeks with the Livingseas Foundation, we follow that water down the mountain and film every biome it passes through, ending where Leon's team is rebuilding the reef by hand.</p>
   </div>
 </section>
 
-<!-- BRIEF -->
-<section id="brief"><div class="wrap">
-  <div class="eyebrow">Mission Brief</div>
-  <h2>The shoot serves the platform</h2>
-  <p class="lead">U‑Regenerative is a bio-digital, Online‑Merge‑Offline platform. Your terrestrial footage is the <b style="color:var(--ink)">Offline raw material</b> that becomes immersive Online journeys. So we shoot every biome as a chapter in the same story the coral tells — and map each to an Impact Pathway.</p>
-
-  <div class="stages">
-    <div class="stage"><div class="n">01</div><h3>Discover</h3><p>Wow-frame the biome. Hidden systems made visible.</p></div>
-    <div class="stage"><div class="n">02</div><h3>Understand</h3><p>Document the science — how the system works.</p></div>
-    <div class="stage"><div class="n">03</div><h3>Participate</h3><p>The people restoring it. Michelle &amp; local partners as protagonists.</p></div>
-    <div class="stage"><div class="n">04</div><h3>Regenerate</h3><p>The measurable outcome. Before → after.</p></div>
-  </div>
-
-  <div class="paths">
-    <span class="chip"><span class="dot" style="background:var(--coast)"></span>Coastal Restoration</span>
-    <span class="chip"><span class="dot" style="background:var(--montane)"></span>Forest Restoration</span>
-    <span class="chip"><span class="dot" style="background:var(--agro)"></span>Agroecology</span>
-    <span class="chip"><span class="dot" style="background:var(--volcanic)"></span>Climate Action</span>
-    <span class="chip"><span class="dot" style="background:var(--human)"></span>Sustainable Living</span>
-    <span class="chip"><span class="dot" style="background:var(--forest)"></span>Ecological Education</span>
-  </div>
-
-  <div class="callout">
-    <h3 style="color:var(--gold)">How this fits your real schedule</h3>
-    <p style="color:var(--ink-dim)">Mornings 08:00–14:00 belong to Livingseas (first 3 days = certification). Terrestrial capture happens in <b style="color:var(--ink)">afternoons via scooter</b> to the East‑Bali cluster, plus <b style="color:var(--ink)">one grand pre-dawn expedition day</b> with a hired driver for the distant, scientifically distinctive highlands. Six sessions, sequenced downstream from the volcano to the sea.</p>
-  </div>
-</div></section>
-
-<!-- NARRATIVE SPINE -->
-<section id="spine"><div class="wrap">
-  <div class="eyebrow">The Narrative Spine</div>
-  <h2>One drop of water, followed to the reef</h2>
-  <p class="lead">Bali's genius is that a single system links every biome: rain falls on the <b style="color:var(--ink)">volcano</b>, condenses in the <b style="color:var(--ink)">cloud forest</b>, is worshipped and shared through the 1,000-year-old <b style="color:var(--ink)">subak</b> water-temple terraces, plunges through <b style="color:var(--ink)">jungle canyons</b>, and finally reaches the <b style="color:var(--ink)">coral reef</b> Leon's team is rebuilding. Shoot the match-cuts — a subak channel dissolving into a reef current, a farmer's hands transplanting rice rhyming with Michelle's hands planting coral — and you've made U‑Regenerative's whole thesis in ninety seconds.</p>
-</div></section>
-
-<!-- SITES -->
-<section id="sites"><div class="wrap">
-  <div class="eyebrow">The Biomes · 10 sites · ~6 sessions</div>
-  <h2>Descending the watershed</h2>
-  <div class="callout" style="margin-bottom:30px">
-    <h3 style="color:var(--gold)">＋ Four waterfalls, each a distinct hydrology</h3>
-    <p style="color:var(--ink-dim)">Not pretty stops — different chapters of the same water story: <b style="color:var(--ink)">Banyumala</b> (spring emergence in cloud forest), <b style="color:var(--ink)">Sekumpul</b> (the legendary full-volume gorge), <b style="color:var(--ink)">Aling‑Aling</b> (active canyoning erosion), and <b style="color:var(--ink)">Tibumana</b> (a calm lowland veil beside Tukad Cepung). Three sit in the northern highlands, so the north is now rich enough to run as its own long day — or, better, an <b style="color:var(--ink)">overnight in Munduk</b> that turns the grand expedition from a 15-hour sprint into two relaxed halves. Tibumana simply doubles up with Tukad Cepung on one East-Bali afternoon.</p>
-  </div>
-  <div id="site-container"></div>
-</div></section>
+<!-- DESCENT -->
+<div id="descent"></div>
+<main id="track"></main>
 
 <!-- MAP -->
-<section id="map-sec"><div class="wrap">
-  <div class="eyebrow">Master Map</div>
-  <h2>Every pin, every address</h2>
-  <p class="lead">All sites relative to your Padang Bai base. Tap a card to fly the map; tap a pin for details &amp; a Google Maps route.</p>
+<section class="sec" id="map-sec">
+  <div class="tag">The route</div>
+  <h2 class="serif">Every stop, mapped.</h2>
+  <p class="intro-p">Eleven sites descending from Mount Batur to the reef at Padang Bai. Tap any location to open it, or open its route in Google Maps.</p>
   <div id="map"></div>
   <div class="addr-list" id="addr-list"></div>
-</div></section>
+</section>
 
-<!-- BUDGET -->
-<section id="budget"><div class="wrap">
-  <div class="eyebrow">Budget · reimbursable</div>
-  <h2>What the 6 sessions cost</h2>
-  <p class="lead">Estimates in IDR with EUR equivalents (≈ IDR 17,300 / €1, Jul 2026). Scooter-default keeps it lean; the one big highland day carries most of the cost.</p>
-  <table>
-    <thead><tr><th>Item</th><th>Detail</th><th style="text-align:right">IDR</th><th style="text-align:right">≈ EUR</th></tr></thead>
-    <tbody>
-      <tr><td>Scooter rental</td><td>4 afternoon sessions @ ~90k/day</td><td class="num">360,000</td><td class="num">21</td></tr>
-      <tr><td>Fuel</td><td>Local hops, East Bali</td><td class="num">120,000</td><td class="num">7</td></tr>
-      <tr><td>Private driver + car</td><td>Grand highland day, ~14h</td><td class="num">850,000</td><td class="num">49</td></tr>
-      <tr><td>Batur summit guide</td><td>Mandatory local guide (HPPGB), 2 pax</td><td class="num">700,000</td><td class="num">40</td></tr>
-      <tr><td>Entrance fees</td><td>10 sites: Cepung, Tibumana, Banyumala, Sekumpul (+guide), Munduk, Botanic, Goa Lawah, Tenganan…</td><td class="num">560,000</td><td class="num">32</td></tr>
-      <tr><td>Canyoning (Aling‑Aling)</td><td>Community 'Secret Garden' package, 2 pax</td><td class="num">400,000</td><td class="num">23</td></tr>
-      <tr><td>Munduk overnight <i>(optional)</i></td><td>Homestay — splits the north into two relaxed halves</td><td class="num">300,000</td><td class="num">17</td></tr>
-      <tr><td>Local guides / fixers</td><td>Village + terrace access, human intros (3–4 sites)</td><td class="num">600,000</td><td class="num">35</td></tr>
-      <tr><td>Talent releases / donations</td><td>Offerings, farmer &amp; village time, contingency</td><td class="num">500,000</td><td class="num">29</td></tr>
-      <tr class="total"><td>Total</td><td>10 sites · 4 waterfalls · optional overnight</td><td class="num">4,390,000</td><td class="num">≈ 254</td></tr>
-    </tbody>
-  </table>
-  <p style="color:var(--ink-dim);margin-top:14px;font-size:.9rem">Add ~€40–80 buffer for meals on the field days and a paid local fixer if Michelle wants formal on-camera interviews arranged in advance. Round figure to bring: <b style="color:var(--ink)">€300–350</b>.</p>
-</div></section>
-
-<!-- KIT -->
-<section id="kit"><div class="wrap">
-  <div class="eyebrow">Kit note · you asked</div>
-  <h2>The gimbal question</h2>
-  <p class="lead">Yes to a gimbal for the land days — you'll want the smooth "protagonist walks into the biome" and follow shots of Michelle &amp; Leon.</p>
-  <div class="logi" style="grid-template-columns:1fr;max-width:760px">
-    <div><div class="k">Recommended</div><div class="v">A <b>DJI Osmo Pocket 3</b> as your do-everything land B-cam — it <i>is</i> a gimbal-camera, tiny, superb low-light for cloud-forest mist &amp; cave interiors, and perfect for handheld founder-walking-and-talking. Pairs with your main body on a foldable <b>RS 3/4 Mini</b> for the hero cinematic moves.</div></div>
-    <div><div class="k">Hard rules</div><div class="v">Balance the gimbal <i>before</i> each session. Keep it bagged with silica near the coast — salt + sand kill motors. Carry 2× spare batteries. Gimbals don't go underwater: for coral rely on the housing + neutral buoyancy + a float-arm tray, not stabilization gear.</div></div>
-    <div><div class="k">Also pack</div><div class="v">Rugged SSD for <b>nightly backup</b> (humidity corrupts cards), ND filters for daylight video, headlamp (Batur night ascent + Cepung cave), dry bags, reef-safe sunscreen. No drone — good, since Indonesia permits + temple no-fly zones would slow you anyway.</div></div>
-  </div>
-</div></section>
-
-<!-- GEAR -->
-<section id="gear"><div class="wrap">
-  <div class="eyebrow">Media Kit · you start from nothing</div>
-  <h2>Three loadouts, all dive-to-30 m</h2>
-  <p class="lead">Every tier films 30 m underwater and beats a phone for purpose. Prices are ballpark EUR (2026), all-in per tier. One rule first: <b style="color:var(--ink)">below ~15 m the red disappears</b> — so a video light isn't optional for true coral colour. Every kit includes one.</p>
-
-  <div class="tiers">
-
-    <!-- TIER 1 -->
-    <div class="tier">
-      <div class="tag">Tier 1 · Minimalist</div>
-      <div class="tname">The Amphibian</div>
-      <div class="price">≈ €1,000 <small>ALL-IN</small></div>
-      <div class="row"><div class="rk">Camera</div><div class="rv">GoPro Hero 13 Black — 5.3K, rugged, the do-it-all core (~€400)</div></div>
-      <div class="row"><div class="rk">Underwater rig</div><div class="rv">Official Dive Housing (60 m-rated) + red filter + 1× 2,000 lm video light on a tray with a float grip (~€200)</div></div>
-      <div class="row"><div class="rk">Stabilisation</div><div class="rv">None needed — built-in HyperSmooth. Your phone is the monitor via the GoPro app</div></div>
-      <div class="row"><div class="rk">Audio &amp; headset</div><div class="rv">GoPro Media Mod + Hollyland Lark M2 wireless lav + wired earbuds to monitor (~€180)</div></div>
-      <div class="row"><div class="rk">Lenses &amp; filters</div><div class="rv">Red dive filter (incl.) + optional Max Lens Mod ultrawide</div></div>
-      <div class="row"><div class="rk">Storage &amp; power</div><div class="rv">2× 256 GB microSD · 3 Enduro batteries · 1 TB rugged SSD (~€180)</div></div>
-      <div class="row"><div class="rk">Bag</div><div class="rv">Weather-resistant 20 L daypack + dry bags (~€70)</div></div>
-      <div class="verdict">Survives salt, jungle and rain, fits one hand, genuinely films 30 m. Trade-off: weak low-light &amp; dynamic range, no shallow-focus "cinema" look. Perfect if the goal is documentation, not broadcast.</div>
+<!-- FIELD NOTES -->
+<section class="sec" id="field">
+  <div class="tag">Field notes</div>
+  <h2 class="serif">What it takes to make it.</h2>
+  <div class="notes">
+    <div class="card">
+      <h3>The plan in numbers</h3>
+      <table>
+        <tr><td>Scooter + fuel, East Bali afternoons</td><td class="n">€28</td></tr>
+        <tr><td>Driver, northern highland day</td><td class="n">€49</td></tr>
+        <tr><td>Batur summit guide, 2 pax</td><td class="n">€40</td></tr>
+        <tr><td>Entrance fees, 11 sites</td><td class="n">€32</td></tr>
+        <tr><td>Canyoning at Aling-Aling</td><td class="n">€23</td></tr>
+        <tr><td>Munduk overnight, optional</td><td class="n">€17</td></tr>
+        <tr><td>Local guides and community time</td><td class="n">€64</td></tr>
+        <tr class="tot"><td>Terrestrial capture, all in</td><td class="n">≈ €253</td></tr>
+      </table>
+      <p style="font-size:.82rem;color:var(--dim);margin-top:12px">Reimbursable as field costs. The reef days run on the Livingseas schedule.</p>
     </div>
-
-    <!-- TIER 2 -->
-    <div class="tier mid">
-      <div class="tag">Tier 2 · Mid-range</div>
-      <div class="tname">The Documentarian</div>
-      <div class="best">◆ Best value for this mission</div>
-      <div class="price">≈ €3,900 <small>ALL-IN</small></div>
-      <div class="row"><div class="rk">Camera</div><div class="rv">Sony a6700 (APS-C, IBIS, superb autofocus) + Sigma 18-50 f2.8 (~€1,600)</div></div>
-      <div class="row"><div class="rk">Underwater rig</div><div class="rv">GoPro Hero 13 in dive housing + <b>2× 4,000 lm</b> video lights + tray &amp; float arms — properly lit coral at depth (~€750)</div></div>
-      <div class="row"><div class="rk">Stabilisation</div><div class="rv">a6700 IBIS + DJI RS 3 Mini gimbal; optional Osmo Pocket 3 B-cam (~€350)</div></div>
-      <div class="row"><div class="rk">Audio &amp; headset</div><div class="rv">DJI Mic 2 (2 TX + RX) + Audio-Technica ATH-M40x monitoring headphones (~€400)</div></div>
-      <div class="row"><div class="rk">Lenses &amp; filters</div><div class="rv">Variable ND + circular polariser (~€100)</div></div>
-      <div class="row"><div class="rk">Storage &amp; power</div><div class="rv">3× fast SD · 4 batteries + charger · 2× 2 TB SSD · reader (~€400)</div></div>
-      <div class="row"><div class="rk">Bag</div><div class="rv">Peak Design Everyday 30 L + mesh dive bag for housing/lights (~€290)</div></div>
-      <div class="verdict">The sweet spot: cinematic, well-lit interviews with Michelle &amp; Leon on land, true-colour coral underwater. The GoPro stays your rugged water workhorse while the a6700 carries the human story.</div>
+    <div class="card">
+      <h3>The kit</h3>
+      <div class="tier"><div class="tn"><b>What we have</b><span>€0</span></div><p>Kodak PixPro WPZ2 and a phone. Waterproof to 15m, so it covers the shallow reef, topside and jungle B-roll. Enough to start today.</p></div>
+      <div class="tier"><div class="tn"><b>GoPro upgrade</b><span>≈ €1,000</span></div><p>A GoPro Hero, a 60m dive housing and a video light for true colour on the deeper coral, plus a wireless mic for interviews.</p></div>
+      <div class="tier"><div class="tn"><b>Full rig</b><span>€3–4k</span></div><p>Mirrorless body for the story on land, twin-lit GoPro at depth, a gimbal and proper audio. The right kit for the whole mission.</p></div>
     </div>
-
-    <!-- TIER 3 -->
-    <div class="tier pro">
-      <div class="tag">Tier 3 · Full-fledged</div>
-      <div class="tname">The Expedition</div>
-      <div class="price">€12k–18k <small>ALL-IN</small></div>
-      <div class="row"><div class="rk">Camera</div><div class="rv">Sony a7 IV / FX30 body + 16-35 f2.8, 24-70, 90 mm macro (~€5,500)</div></div>
-      <div class="row"><div class="rk">Underwater rig</div><div class="rv">Dedicated housing (SeaFrogs → Ikelite → Nauticam) + wide dome &amp; macro port + <b>2× 10,000 lm</b> lights + float arms + vacuum leak-check, 60 m-rated (~€3,000–6,000)</div></div>
-      <div class="row"><div class="rk">Stabilisation</div><div class="rv">DJI RS 4 + Osmo Pocket 3 Creator combo B-cam (~€1,300)</div></div>
-      <div class="row"><div class="rk">Audio &amp; headset</div><div class="rv">DJI Mic 2 kit + Rode NTG5 shotgun + boom + Sennheiser HD 280 Pro (~€700)</div></div>
-      <div class="row"><div class="rk">Lenses &amp; filters</div><div class="rv">Matte-box/ND set + macro diopters for coral-polyp ↔ fern "hidden intelligence" shots (~€300)</div></div>
-      <div class="row"><div class="rk">Storage &amp; power</div><div class="rv">CFexpress Type A · 3× 4 TB SSD · hub · power station for the villa (~€1,200)</div></div>
-      <div class="row"><div class="rk">Bag</div><div class="rv">Peak Design Travel 45 L + Pelican/Nanuk hard case for the housing + dive duffel (~€600)</div></div>
-      <div class="verdict">Broadcast-grade. The housing + twin lights deliver the hero coral footage that anchors U-Reg's Coastal pathway, and the macro rhymes polyps with ferns. Downside: weight, care, insurance — and it's a lot to manage while you're also diving and working.</div>
-    </div>
-
-  </div>
-
-  <div class="callout">
-    <h3 style="color:var(--gold)">Non-negotiables — read before buying anything</h3>
-    <ul style="list-style:none;margin-top:8px">
-      <li style="padding:6px 0;color:var(--ink-dim)"><b style="color:var(--ink)">Depth rating:</b> recreational max is 30 m — buy housings rated ≥ 40 m (all three above are 60 m).</li>
-      <li style="padding:6px 0;color:var(--ink-dim)"><b style="color:var(--ink)">Neutral buoyancy:</b> add floats so the rig hovers. A negative rig crashing into Leon's fragile MARRS corals is a real, avoidable risk.</li>
-      <li style="padding:6px 0;color:var(--ink-dim)"><b style="color:var(--ink)">Salt discipline:</b> rinse in fresh water after every dive, never open the housing wet, mind the O-ring — Tier 3 = vacuum-check every time.</li>
-      <li style="padding:6px 0;color:var(--ink-dim)"><b style="color:var(--ink)">Rent, don't buy, the big glass:</b> for one mission, rent the Tier-3 underwater housing (in Bali or a dive-photo shop) instead of buying €4k of gear you'll use once. Ask LivingSeas — dive centres often rent GoPro rigs &amp; lights.</li>
-      <li style="padding:6px 0;color:var(--ink-dim)"><b style="color:var(--ink)">Practise before 5 Aug:</b> flood-test on land, then a pool/shallow session. Filming with good buoyancy is a skill; your first 3 days are certification, so rig-time comes right after.</li>
-    </ul>
-  </div>
-</div></section>
-
-<!-- PREP -->
-<section id="prep"><div class="wrap">
-  <div class="eyebrow">Before you fly</div>
-  <h2>Prep checklist</h2>
-  <div class="checks">
-    <div>
-      <h3>Documents &amp; cover</h3>
-      <ul>
-        <li>Passport ✓ (5-yr validity confirmed)</li>
-        <li>Indonesia + Taiwan visas arranged for filming</li>
-        <li>DAN dive insurance + travel/medevac cover</li>
-        <li>Gear insurance for camera + housing</li>
-        <li>Dive cert card + a few refresher dives before Aug 5</li>
-      </ul>
-      <h3 style="margin-top:22px">Health</h3>
-      <ul>
-        <li>GP visit: routine + Hep A / typhoid; discuss rabies (Bali dogs/monkeys)</li>
-        <li>"Bali belly" kit + personal first aid</li>
-        <li>Motion-sickness tabs for boat dives</li>
-      </ul>
-    </div>
-    <div>
-      <h3>Alignment with the team</h3>
-      <ul>
-        <li>Shot list &amp; deliverables agreed with Michelle per biome</li>
-        <li>Morning brief with Leon's dive masters before each session</li>
-        <li>Footage backed up nightly; delivery format confirmed</li>
-        <li>Itinerary flexes to weather &amp; the dive schedule</li>
-      </ul>
-      <h3 style="margin-top:22px">Field</h3>
-      <ul>
-        <li>Book hotel walking-distance to Livingseas</li>
-        <li>Local eSIM + offline maps (Maps.me / Google offline)</li>
-        <li>Pre-arrange the driver for the highland day</li>
-        <li>Shot list agreed with Michelle before each biome</li>
+    <div class="card">
+      <h3>Before you fly</h3>
+      <ul class="checklist">
+        <li class="h">Ready</li>
+        <li>Dive certification and refresher dives</li>
+        <li>DAN and travel cover, gear insurance</li>
+        <li>Health check, reef-safe kit</li>
+        <li class="h">On the ground</li>
+        <li>Guesthouse near Livingseas</li>
+        <li>Neutral-buoyancy floats for the rig</li>
+        <li>Nightly backup to SSD</li>
+        <li>Shot list agreed before each biome</li>
       </ul>
     </div>
   </div>
-</div></section>
+</section>
 
 <footer>
-  <p><b style="color:var(--gold)">U‑Regenerative · Field Mission 01</b> — Ridge to Reef, Bali 2026</p>
-  <p style="margin-top:8px">Prepared for Cédric · field partnerships &amp; visual documentation. Distances &amp; fees are field estimates — verify locally.<br>Coordinates are approximate; search the place name in Google Maps / Maps.me to confirm before departure.</p>
+  <img src="https://u-regenerative.com/assets/u-regenerative-logo-horizontal.png" alt="U-Regenerative"
+    onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
+  <div class="fm" style="display:none">U-Regenerative</div>
+  <div class="fm">Re-enter life. Restore systems.</div>
+  <div class="fs">Bali Field Mission, August 2026. Prepared for field partnerships and visual documentation, in partnership with the Livingseas Foundation. Imagery is indicative and will be replaced with footage from the field. Coordinates are approximate; confirm each location before departure.</div>
 </footer>
+
+<!-- OVERLAY -->
+<div class="overlay" id="overlay">
+  <img class="obg" id="obg" alt="">
+  <div class="oveil"></div>
+  <button class="oclose" onclick="closeSite()" aria-label="Close">✕</button>
+  <div class="osheet" id="osheet">
+    <div class="ocard" id="ocard"></div>
+  </div>
+</div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
-/* ---------- DATA ---------- */
-const BASE = {name:"Padang Bai · Livingseas HQ", coords:[-8.5324,115.5089]};
-const SITES = [
-{
-  num:"01", name:"Mount Batur Caldera", area:"Kintamani · North-central",
-  biome:"Active Volcano · Caldera · Geothermal", accent:"var(--volcanic)", accent2:"#d1603d",
-  paths:["Climate Action","Ecological Education"],
-  coords:[-8.2425,115.3753],
-  science:"The watershed's <b>source</b>. A 1,700 m active stratovolcano inside a giant caldera holding Bali's largest lake — the island's freshwater reservoir, deified as the goddess Dewi Danu. Document <b>pioneer succession</b> on bare lava, geothermal steam, and how mineral-rich volcanic soil seeds every downstream ecosystem. This is where the water story begins.",
-  drive:"~2 h (pre-dawn) · driver", effort:"Hard — 2 h night ascent", light:"Sunrise ≈ 06:15", fee:"Guide (HPPGB) mandatory",
-  shots:["Summit sunrise over the caldera + lake (the OPENING frame of the film)","Steam vents / cooking eggs in geothermal heat — hidden Earth energy","Wide: lake as the island's water reservoir, Agung on the horizon","Michelle at the rim — 'this is where every drop starts'"],
-  flag:"This is your ONE pre-dawn. It opens the grand highland day that also carries the cloud forest and the northern waterfalls (Sites 02–06). Given the added falls, consider an overnight in Munduk so it isn't a single 15-hour sprint."
-},
-{
-  num:"02", name:"Bali Botanic Garden &amp; Bedugul", area:"Bedugul · Central highlands",
-  biome:"Montane Cloud Forest", accent:"var(--montane)", accent2:"#5fb0a3",
-  paths:["Forest Restoration","Ecological Education"],
-  coords:[-8.2759,115.1587],
-  science:"Scientifically the <b>most Bali-particular biome</b> on the route — part of the Eastern Java–Bali <b>montane rainforest</b> ecoregion, the last refuge for much of the island's endemic biodiversity (Bali myna country). Here the mountain literally <b>combs water out of cloud</b>: epiphytes, tree ferns, moss and orchids capture mist that becomes the rivers below. 160+ ha living archive — the 'Understand' engine of the whole story.",
-  drive:"~1 h from Batur", effort:"Moderate — trails", light:"Morning mist best", fee:"≈ IDR 30k",
-  shots:["Mist moving through the canopy (their landing-page hero image, shot for real)","Macro: epiphytes &amp; moss condensing water droplets — 'the forest breathing'","Orchid house / endemic flora for the Discover journey","Cloud-forest → the fungal-network 'hidden intelligence' theme"],
-  flag:""
-},
-{
-  num:"03", name:"Banyumala Twin Waterfalls", area:"Wanagiri · Bedugul highlands",
-  biome:"Montane Spring-Fed Twin Falls", accent:"var(--montane)", accent2:"#5fb0a3",
-  paths:["Forest Restoration","Ecological Education"],
-  coords:[-8.2790,115.1430],
-  science:"The cloud forest's water made <b>visible</b>: paired falls where groundwater emerges straight from the mountainside into a moss-and-fern amphitheatre. A textbook contrast of <b>spring discharge vs. surface runoff</b> — the permanent spray zone hosts epiphytes, mosses and ferns found nowhere drier. Minutes from the Botanic Garden, so it slots straight into the cloud-forest chapter.",
-  drive:"~15 min from Botanic Garden", effort:"Moderate — steep steps", light:"Late morning", fee:"≈ IDR 40k",
-  shots:["Twin-fall symmetry in the green amphitheatre (Discover 'wow')","Macro: water emerging from moss — the spring itself","Epiphytes &amp; ferns in the permanent spray zone","Michelle spray-lit in the grotto — human scale"],
-  flag:""
-},
-{
-  num:"04", name:"Munduk Waterfalls", area:"Munduk · Northern ridge",
-  biome:"Highland Rainforest · Agroforestry", accent:"var(--forest)", accent2:"#3d8b5f",
-  paths:["Forest Restoration","Sustainable Living"],
-  coords:[-8.2645,115.0698],
-  science:"The cloud-forest water made visible and loud. Munduk's coffee-and-clove <b>agroforest</b> shows regenerative land use in practice — tree crops layered into native forest on steep volcanic slopes, preventing erosion while people earn a living. The twin falls (Melanting / Munduk) are your breathtaking descent shot as the watershed drops toward the terraces.",
-  drive:"~30 min from Bedugul", effort:"Moderate — jungle steps", light:"Late morning", fee:"≈ IDR 20–30k",
-  shots:["Waterfall long-exposure — water leaving the highland","Coffee/clove agroforest layers — regenerative land use explained","Farmer portrait in the spice garden (Participate)","Match-cut setup: this water → the subak below"],
-  flag:""
-},
-{
-  num:"05", name:"Sekumpul Waterfall", area:"Sawan · North Bali (the legend)",
-  biome:"Highland Rainforest Amphitheatre · 7 Falls", accent:"var(--forest)", accent2:"#3d8b5f",
-  paths:["Forest Restoration","Climate Action"],
-  coords:[-8.1889,115.1361],
-  science:"The legendary out-of-the-way one — up to <b>seven cascades</b> plunging together into a deep primary-forest gorge, widely called Bali's most spectacular waterfall. Ecologically it's the <b>watershed at full volume</b>: the sheer discharge reveals the highland forest's catchment and water-storage capacity, and the gorge walls hold high-humidity spray-zone biodiversity you won't find anywhere drier on the island.",
-  drive:"~40 min from Munduk", effort:"Hard — long stairs + river crossings", light:"Morning", fee:"≈ IDR 125k incl. local guide",
-  shots:["The full amphitheatre of falls (your epic establishing wide)","Descent through the jungle gorge — the scale of the catchment","Tiny human vs. towering falls — the power of the water cycle","Spray-zone ferns &amp; shafts of light — living-system texture"],
-  flag:"The legend, but a genuine trek. With Munduk, Banyumala &amp; Aling-Aling, the north is now a full day of its own — this is why the Munduk overnight is worth it."
-},
-{
-  num:"06", name:"Aling-Aling · Sambangan", area:"Sambangan · North Bali",
-  biome:"Canyoning River Cascade System", accent:"var(--montane)", accent2:"#5fb0a3",
-  paths:["Ecological Education","Sustainable Living"],
-  coords:[-8.1867,115.1006],
-  science:"The <b>dynamic, erosive</b> phase of the water cycle — a chain of falls, natural rock-slides and jump pools where the river is actively carving bedrock. The mirror image of the reef: here water <i>sculpts and destroys</i>, there coral <i>builds</i>. The community-run 'Secret Garden' canyoning is also a model of village eco-tourism livelihoods — and it suits your canyoning legs.",
-  drive:"~25 min from Sekumpul", effort:"Hard — jumps, slides, canyoning", light:"Midday", fee:"Canyoning pkg ≈ IDR 150–250k",
-  shots:["POV jump / rock-slide (Participate, high-energy)","River carving bedrock — erosion as a living process","Local canyoning guides — village livelihoods (human story)","The erosion counterpart to reef construction (thematic pair)"],
-  flag:""
-},
-{
-  num:"07", name:"Sidemen Valley", area:"Sidemen · East Bali",
-  biome:"Subak Rice-Terrace Agro-ecosystem", accent:"var(--agro)", accent2:"#c9a227",
-  paths:["Agroecology","Sustainable Living"],
-  coords:[-8.4600,115.4460],
-  science:"The star of the <b>Agroecology</b> pathway. Bali's <b>subak</b> is a 1,000-year-old UNESCO-recognised water-temple irrigation democracy — farmers share mountain water through temple rituals under the <i>Tri Hita Karana</i> philosophy (harmony of people, nature, spirit). A living proof that human systems can be regenerative. Sidemen delivers it under a towering Mount Agung backdrop, far quieter than the tourist terraces — reachable by scooter from base.",
-  drive:"~40 min · scooter", effort:"Easy — walk terraces", light:"Golden hour 16:30–18:15", fee:"Free / small parking",
-  shots:["Golden-hour terraces stepping toward Agung (signature frame)","Farmer transplanting rice — HANDS shot to rhyme with coral planting","Water flowing terrace-to-terrace: the subak in motion","Michelle with a subak farmer — the human-systems parallel to Leon"],
-  flag:""
-},
-{
-  num:"08", name:"Tukad Cepung Waterfall", area:"Tembuku · Bangli / East Bali",
-  biome:"Volcanic River Canyon · Riparian Jungle", accent:"var(--forest)", accent2:"#3d8b5f",
-  paths:["Forest Restoration","Climate Action"],
-  coords:[-8.4197,115.3897],
-  science:"A slot canyon carved into <b>volcanic tuff</b> — the geological record of Batur's ancient eruptions, now a cathedral of riparian jungle. Ferns and fig roots grip the walls where the river cut down through soft ash. The famous light-shafts through the canyon roof are a gift for the Discover journey; ecologically it's the story of <b>water shaping rock and rock feeding forest</b>.",
-  drive:"~55 min · scooter", effort:"Moderate — river wade, slippery", light:"Beams 10:00–12:00", fee:"≈ IDR 15k",
-  shots:["Light shafts hitting the falls (the postcard 'wow' frame)","Canyon walls: volcanic strata + fig roots — geology + life","Low macro of ferns in spray — humidity/regeneration","Silhouette of Michelle in the light shaft"],
-  flag:"TIMING CONFLICT: the light-beams peak 10:00–12:00 — exactly your dive window. Either sacrifice one morning here on a non-dive day, or accept the softer (still beautiful, cave is shaded) afternoon light."
-},
-{
-  num:"09", name:"Tibumana Waterfall", area:"Apuan · Bangli / East Bali",
-  biome:"Lowland Riparian Jungle Curtain", accent:"var(--forest)", accent2:"#3d8b5f",
-  paths:["Forest Restoration","Climate Action"],
-  coords:[-8.4585,115.3722],
-  science:"A wide, gentle <b>single veil</b> in a quiet jungle grotto minutes from Tukad Cepung — the same Bangli volcanic-ash geology, opposite hydrology (broad curtain vs. slot canyon). A dense fern-and-moss riparian understory and a calm plunge pool make it the contemplative counter-beat before the story returns to the coast. Two waterfalls, one scooter trip.",
-  drive:"~5 min from Tukad Cepung", effort:"Easy", light:"Afternoon", fee:"≈ IDR 25k",
-  shots:["Symmetrical veil, wide (calm counterpoint to Cepung's drama)","Fern-grotto macro — the riparian understory","Plunge-pool reflections","Contemplative beat: water at rest before the sea"],
-  flag:"Pairs with Site 08 (Tukad Cepung) on the same East-Bali afternoon — two waterfalls, one scooter loop."
-},
-{
-  num:"10", name:"Tenganan &amp; the East Coast", area:"Tenganan + Goa Lawah · East Bali",
-  biome:"Bali Aga Agroforest → Coastal Karst → Reef", accent:"var(--human)", accent2:"#b07bac",
-  paths:["Sustainable Living","Coastal Restoration"],
-  coords:[-8.4761,115.5726],
-  science:"The 'Participate' bookend that closes ridge-to-reef in one short afternoon near base. <b>Tenganan Pegringsingan</b> is an ancient <i>Bali Aga</i> (pre-Hindu) village practising communal land tenure and traditional agroforestry — human sustainable-living systems predating tourism. Then drop to <b>Goa Lawah</b> (bat-cave sea temple) and the mangrove/seagrass coastal edge — the exact transition zone where the land's water finally meets Leon's reef. Your terrestrial story hands off to the coral.",
-  drive:"~20 min · scooter", effort:"Easy", light:"Afternoon (shaded village)", fee:"Donation + Goa Lawah ≈ IDR 30k",
-  shots:["Double-ikat weaver in Tenganan — heritage regenerative craft","Village agroforest &amp; communal compound layout (aerial-feel from ground)","Goa Lawah bats + mangrove edge — land-to-sea transition","THE handoff frame: mangrove roots dissolving to reef (cut to underwater)"],
-  flag:""
-}
+const IMG=(kw,lock)=>`https://loremflickr.com/1600/1100/${kw}?lock=${lock}`;
+const SITES=[
+{num:"I",name:"Mount Batur",area:"Kintamani",biome:"Active volcano & caldera",accent:"#e0894f",img:IMG("volcano,sunrise",11),coords:[-8.2425,115.3753],
+ tagline:"Where the water begins.",
+ hook:"An active volcano cradles Bali's largest lake, the freshwater heart that feeds every field and river below.",
+ science:"We open at the rim as the sun clears the caldera. Rain caught on these slopes collects in the crater lake, revered as the goddess Dewi Danu and drawn on by farmers all the way to the coast. Bare lava, drifting steam and the first pioneer plants make the start of the water cycle visible in a single frame.",
+ drive:"Pre-dawn, 2h by car",effort:"Night ascent, ~2h",light:"Sunrise 06:15",fee:"Local guide required",
+ pathways:["Climate Action","Ecological Education"],
+ shots:["Sunrise over the caldera and lake, the film's opening frame","Steam venting from black volcanic rock","The lake read as the island's reservoir","First light on Michelle at the summit"]},
+
+{num:"II",name:"Bedugul Cloud Forest",area:"Bedugul highlands",biome:"Montane cloud forest",accent:"#5fb3a3",img:IMG("cloud,forest",12),coords:[-8.2759,115.1587],
+ tagline:"The mountain drinks the cloud.",
+ hook:"The last stronghold of Bali's endemic life, where moss and ferns comb water straight from the mist.",
+ science:"This is the island's montane rainforest, ecologically the most distinctive stop on the route and a refuge for species found nowhere else. Epiphytes, tree ferns and orchids capture moisture from passing cloud and release it slowly into the rivers below. It is the clearest picture of a forest breathing, and the science engine of the whole story.",
+ drive:"1h from Batur",effort:"Easy trails",light:"Morning mist",fee:"≈ €2",
+ pathways:["Forest Restoration","Ecological Education"],
+ shots:["Mist moving through the canopy","Droplets gathering on moss, close","The orchid collection","A slow reveal through tree ferns"]},
+
+{num:"III",name:"Banyumala Twin Falls",area:"Wanagiri",biome:"Spring-fed waterfall",accent:"#46c6b6",img:IMG("waterfall,moss",13),coords:[-8.2790,115.1430],
+ tagline:"The spring made visible.",
+ hook:"Groundwater surfaces as two clean falls into a green amphitheatre.",
+ science:"A quiet lesson in where a river actually starts. Here the water the forest stored emerges straight from the rock, a contrast of spring discharge against surface runoff. The permanent spray keeps a garden of ferns and mosses that live nowhere drier.",
+ drive:"15 min from Bedugul",effort:"Steep steps",light:"Late morning",fee:"≈ €2.50",
+ pathways:["Forest Restoration","Ecological Education"],
+ shots:["The twin fall in wide symmetry","Water leaving the rock face","Ferns in constant spray","A figure for scale in the green"]},
+
+{num:"IV",name:"Munduk",area:"Northern ridge",biome:"Highland agroforest",accent:"#5aa06a",img:IMG("waterfall,forest",14),coords:[-8.2645,115.0698],
+ tagline:"Down through coffee and clove.",
+ hook:"Spice trees layered into native forest, holding the soil while feeding a village.",
+ science:"Munduk shows regenerative land use that already works. Coffee and clove grow within the forest canopy on steep ground, keeping the slope stable and the water clean as it drops toward the terraces. A working answer, not a proposal.",
+ drive:"30 min from Bedugul",effort:"Jungle steps",light:"Late morning",fee:"≈ €2",
+ pathways:["Forest Restoration","Sustainable Living"],
+ shots:["The falls dropping toward the valley","Layered agroforest, canopy to floor","A grower among the clove trees","The water on its way to the subak"]},
+
+{num:"V",name:"Sekumpul",area:"Sawan",biome:"Rainforest gorge, seven falls",accent:"#3f8f6f",img:IMG("waterfall,rainforest",15),coords:[-8.1889,115.1361],
+ tagline:"The watershed at full volume.",
+ hook:"Seven cascades fall together into deep forest, widely held to be Bali's finest.",
+ science:"The legend, and a real trek. The sheer volume pouring off the ridge shows how much water the highland forest holds and gives back. Primary-forest walls hold a high-humidity world of ferns and light you will not see anywhere drier on the island.",
+ drive:"40 min from Munduk",effort:"Long stairs, river crossings",light:"Morning",fee:"≈ €7, incl. guide",
+ pathways:["Forest Restoration","Climate Action"],
+ shots:["The full amphitheatre of falls","The descent into the gorge","A figure dwarfed by the drop","Spray, ferns and shafts of light"]},
+
+{num:"VI",name:"Aling-Aling",area:"Sambangan",biome:"River canyon",accent:"#47b0c2",img:IMG("canyon,river",16),coords:[-8.1867,115.1006],
+ tagline:"Where water carves the rock.",
+ hook:"A chain of falls, slides and jump pools where the river cuts the land in real time.",
+ science:"The mirror of the reef. Here water takes stone apart; at the reef, coral builds it back. The community-run canyoning is also a model of village livelihoods, and it suits a shooter who can move.",
+ drive:"25 min from Sekumpul",effort:"Canyoning, jumps",light:"Midday",fee:"≈ €10–15, package",
+ pathways:["Ecological Education","Sustainable Living"],
+ shots:["A jump into the pool, close and kinetic","The river working the bedrock","The local canyoning crew at work","Erosion set against reef construction"]},
+
+{num:"VII",name:"Sidemen",area:"East Bali",biome:"Subak rice terraces",accent:"#d8b45a",img:IMG("rice,terrace",17),coords:[-8.4600,115.4460],
+ tagline:"A thousand years of shared water.",
+ hook:"A UNESCO-listed water democracy, farmers sharing one mountain source through temple ritual.",
+ science:"Bali's subak is living proof that a human system can give more than it takes. Water passes terrace to terrace under a philosophy of balance between people, land and spirit, with Mount Agung standing over the whole valley. This is the heart of the Agroecology story, and quieter than the famous terraces.",
+ drive:"40 min, scooter",effort:"Easy walk",light:"Golden hour",fee:"Free",
+ pathways:["Agroecology","Sustainable Living"],
+ shots:["Terraces stepping toward Agung at golden hour","A farmer's hands setting a seedling","Water passing terrace to terrace","Michelle with a subak farmer"]},
+
+{num:"VIII",name:"Tukad Cepung",area:"Bangli",biome:"Volcanic slot canyon",accent:"#6fae7f",img:IMG("canyon,cave",18),coords:[-8.4197,115.3897],
+ tagline:"Light falls into the canyon.",
+ hook:"A river cut this slot through volcanic ash, and near midday sunlight drops through the roof in solid beams.",
+ science:"Geology and jungle in one frame. The canyon walls are the record of Batur's old eruptions, now gripped by fig roots and ferns. The famous light shafts are a gift for the camera, though they peak in the diving window, so this stop wants a free morning.",
+ drive:"55 min, scooter",effort:"River wade, slippery",light:"Beams 10:00–12:00",fee:"≈ €1",
+ pathways:["Forest Restoration","Climate Action"],
+ shots:["Light shafts on the falling water","Volcanic strata bound by fig roots","A silhouette standing in the beam","Ferns in the spray, macro"]},
+
+{num:"IX",name:"Tibumana",area:"Bangli",biome:"Lowland jungle veil",accent:"#58a58f",img:IMG("waterfall,jungle",19),coords:[-8.4585,115.3722],
+ tagline:"The river at rest.",
+ hook:"A wide, gentle curtain in a fern grotto, minutes from Cepung.",
+ science:"Same volcanic geology, opposite mood. Where Cepung is drama, Tibumana is calm, a broad veil over a still pool. The contemplative beat before the water reaches the sea, and an easy pairing on one afternoon.",
+ drive:"5 min from Cepung",effort:"Easy",light:"Afternoon",fee:"≈ €1.50",
+ pathways:["Forest Restoration","Climate Action"],
+ shots:["The veil in full width","Ferns and moss up close","Still reflections in the pool","A quiet, held frame"]},
+
+{num:"X",name:"Tenganan & the Coast",area:"Karangasem",biome:"Ancient village to shoreline",accent:"#b98ac0",img:IMG("bali,village",20),coords:[-8.4761,115.5726],
+ tagline:"From old village to open water.",
+ hook:"A Bali Aga village that has shared its land and craft for centuries, then down to the mangroves and the sea.",
+ science:"Tenganan holds its farmland in common and weaves the rare double ikat, a human system of sustainable living older than the tourist island around it. From here the water reaches Goa Lawah and the mangrove edge, the exact place where the land hands the story to the reef.",
+ drive:"20 min, scooter",effort:"Easy",light:"Afternoon",fee:"Donation + ≈ €2",
+ pathways:["Sustainable Living","Coastal Restoration"],
+ shots:["A weaver at the loom","The village commons from the ground","Mangrove roots meeting the tide","The cut that leads underwater"]},
+
+{num:"XI",name:"The Reef",area:"Padang Bai · Livingseas",biome:"Coral restoration",accent:"#3bb0c9",img:IMG("coral,reef",21),coords:[-8.5324,115.5089],base:true,
+ tagline:"The reef, rebuilt by hand.",
+ hook:"Over 300,000 corals planted on steel Reef Stars, with 98% surviving their first months.",
+ science:"Every drop we followed from the summit arrives here. On Bali's largest restoration site, Leon's team seeds hexagonal Reef Stars with coral and watches the life return: reef sharks, turtles, dolphins and barracuda are back in Padang Bai's water. Michelle plants a fragment, and the shot rhymes with the farmer's hands in the terraces. Soil to sea, in one cut.",
+ drive:"Base. Mornings 08:00–14:00",effort:"Dives, cert first 3 days",light:"Best midday clarity",fee:"On Livingseas schedule",
+ pathways:["Coastal Restoration","Ecological Education"],
+ shots:["Hands fixing coral to a Reef Star","The field of structures, wide","Fish schooling through new reef","Michelle planting, rhymed with the rice"]}
 ];
 
-/* ---------- RENDER SITES ---------- */
-const container = document.getElementById('site-container');
-SITES.forEach(s=>{
-  const gm = `https://www.google.com/maps/search/?api=1&query=${s.coords[0]},${s.coords[1]}`;
-  const chips = s.paths.map(p=>`<span class="chip" style="font-size:11px;padding:5px 10px"><span class="dot" style="background:${s.accent}"></span>${p}</span>`).join('');
-  const shots = s.shots.map(x=>`<li>${x}</li>`).join('');
-  const flag = s.flag ? `<div class="flag">⚑ ${s.flag}</div>`:'';
-  const el = document.createElement('div');
-  el.className='site';
+/* ---- build panels ---- */
+const track=document.getElementById('track');
+SITES.forEach((s,i)=>{
+  const el=document.createElement('section');
+  el.className='panel';
   el.style.setProperty('--accent',s.accent);
-  el.dataset.lat=s.coords[0]; el.dataset.lng=s.coords[1]; el.dataset.name=s.name.replace(/&amp;/g,'&');
   el.innerHTML=`
-    <div class="site-index" style="--accent:${s.accent}">${s.num}</div>
-    <div class="site-grid">
-      <div>
-        <div class="area">${s.area}</div>
-        <h2>${s.name}</h2>
-        <span class="biome-badge" style="background:${s.accent}">${s.biome}</span>
-        <div class="tag-row">${chips}</div>
-        <p class="science">${s.science}</p>
-        <a class="maplink" href="${gm}" target="_blank" rel="noopener">Open in Google Maps →</a>
-        ${flag}
-      </div>
-      <div>
-        <div class="logi">
-          <div><div class="k">From base</div><div class="v">${s.drive}</div></div>
-          <div><div class="k">Effort</div><div class="v">${s.effort}</div></div>
-          <div><div class="k">Best light</div><div class="v">${s.light}</div></div>
-          <div><div class="k">Fee</div><div class="v">${s.fee}</div></div>
-        </div>
-        <div class="shots">
-          <h4>Hero shots</h4>
-          <ul>${shots}</ul>
-        </div>
-      </div>
+    <img class="panel-img" alt="${s.name}" loading="lazy" src="${s.img}" onerror="this.style.display='none'">
+    <div class="tint"></div><div class="scrim"></div><div class="grain"></div>
+    <div class="panel-body">
+      <div class="pnum">${s.num} · ${s.area}</div>
+      <div class="peyebrow">${s.biome}</div>
+      <h2 class="ptag serif">${s.tagline}</h2>
+      <p class="phook">${s.hook}</p>
+      <button class="explore" onclick="openSite(${i})">Explore this site <span class="arw">→</span></button>
     </div>`;
-  container.appendChild(el);
+  track.appendChild(el);
 });
 
-/* ---------- SCROLL REVEAL + PROGRESS ---------- */
-const io = new IntersectionObserver((es)=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('in')}),{threshold:.15});
-document.querySelectorAll('.site').forEach(s=>io.observe(s));
-const bar=document.getElementById('progress');
-addEventListener('scroll',()=>{const h=document.documentElement;bar.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%'});
-
-/* ---------- MAP ---------- */
-const map = L.map('map',{scrollWheelZoom:false}).setView(BASE.coords,10);
-L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{
-  attribution:'© OpenStreetMap © CARTO',maxZoom:19}).addTo(map);
-
-function pin(color){return L.divIcon({className:'',html:`<div style="width:18px;height:18px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:${color};border:2px solid #04110e;box-shadow:0 0 0 2px ${color}66"></div>`,iconSize:[18,18],iconAnchor:[9,18]});}
-
-const bounds=[];
-// base marker
-const baseM=L.marker(BASE.coords,{icon:pin('#e9c46a')}).addTo(map)
-  .bindPopup(`<div class="pop"><b>★ BASE — ${BASE.name}</b><br>Your hotel + morning dive briefings</div>`);
-bounds.push(BASE.coords);
-
-const markers={};
-SITES.forEach(s=>{
-  const c = getComputedStyle(document.documentElement).getPropertyValue(s.accent.replace('var(','').replace(')','')) || '#2a9d8f';
-  const color = {'var(--volcanic)':'#d1603d','var(--montane)':'#5fb0a3','var(--forest)':'#3d8b5f','var(--agro)':'#c9a227','var(--human)':'#b07bac'}[s.accent]||'#2a9d8f';
+/* ---- overlay ---- */
+const overlay=document.getElementById('overlay');
+const ocard=document.getElementById('ocard');
+const obg=document.getElementById('obg');
+const osheet=document.getElementById('osheet');
+function openSite(i){
+  const s=SITES[i];
+  document.documentElement.style.setProperty('--accent',s.accent);
+  obg.src=s.img;
   const gm=`https://www.google.com/maps/search/?api=1&query=${s.coords[0]},${s.coords[1]}`;
-  const m=L.marker(s.coords,{icon:pin(color)}).addTo(map)
-    .bindPopup(`<div class="pop"><b>${s.num} · ${s.name}</b><br>${s.biome}<br><a href="${gm}" target="_blank">Route ↗</a></div>`);
-  markers[s.name]=m; bounds.push(s.coords);
-});
-map.fitBounds(bounds,{padding:[40,40]});
+  ocard.style.setProperty('--accent',s.accent);
+  ocard.innerHTML=`
+    <div class="o-eyebrow" style="color:${s.accent}">${s.num} · ${s.area}</div>
+    <h3 class="serif">${s.name}</h3>
+    <span class="obiome" style="background:${s.accent}">${s.biome}</span>
+    <p class="oscience">${s.science}</p>
+    <div class="ogrid">
+      <div><div class="k">From base</div><div class="v">${s.drive}</div></div>
+      <div><div class="k">Effort</div><div class="v">${s.effort}</div></div>
+      <div><div class="k">Best light</div><div class="v">${s.light}</div></div>
+      <div><div class="k">Fee</div><div class="v">${s.fee}</div></div>
+    </div>
+    <div class="oshots">
+      <div class="lbl">Shots to get</div>
+      <ul>${s.shots.map(x=>`<li>${x}</li>`).join('')}</ul>
+    </div>
+    <div class="ochips">${s.pathways.map(p=>`<span class="ochip">${p}</span>`).join('')}</div>
+    <a class="omap" style="color:${s.accent};border-color:${s.accent}" href="${gm}" target="_blank" rel="noopener">Open in Google Maps →</a>`;
+  overlay.classList.add('open');
+  osheet.scrollTop=0;
+  document.body.style.overflow='hidden';
+}
+function closeSite(){overlay.classList.remove('open');document.body.style.overflow=''}
+overlay.addEventListener('click',e=>{if(e.target===overlay||e.target===osheet)closeSite()});
+addEventListener('keydown',e=>{if(e.key==='Escape')closeSite()});
 
-/* ---------- ADDRESS LIST (click to fly) ---------- */
+/* ---- observers ---- */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('active')}),{threshold:.4});
+document.querySelectorAll('.panel').forEach(p=>io.observe(p));
+
+/* ---- nav + progress ---- */
+const nav=document.getElementById('nav'),bar=document.getElementById('progress');
+addEventListener('scroll',()=>{
+  const d=document.documentElement;
+  bar.style.width=(d.scrollTop/(d.scrollHeight-d.clientHeight)*100)+'%';
+  nav.classList.toggle('solid',d.scrollTop>window.innerHeight*.6);
+});
+
+/* ---- map ---- */
+const map=L.map('map',{scrollWheelZoom:false}).setView([-8.4,115.3],9);
+L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{attribution:'© OpenStreetMap © CARTO',maxZoom:19}).addTo(map);
+const pin=c=>L.divIcon({className:'',html:`<div style="width:16px;height:16px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:${c};border:2px solid #06100e;box-shadow:0 0 0 2px ${c}55"></div>`,iconSize:[16,16],iconAnchor:[8,16]});
+const bounds=[],markers={};
+SITES.forEach((s,i)=>{
+  const gm=`https://www.google.com/maps/search/?api=1&query=${s.coords[0]},${s.coords[1]}`;
+  const m=L.marker(s.coords,{icon:pin(s.accent)}).addTo(map)
+    .bindPopup(`<div class="pop"><b>${s.num} · ${s.name}</b><br>${s.biome}<br><a style="color:${s.accent}" href="${gm}" target="_blank">Route ↗</a><br><a style="color:${s.accent};cursor:pointer" onclick="openSite(${i});return false">Open details ↗</a></div>`);
+  markers[i]=m;bounds.push(s.coords);
+});
+map.fitBounds(bounds,{padding:[50,50]});
 const al=document.getElementById('addr-list');
-const flyTo=(coords,name)=>{map.flyTo(coords,13,{duration:1.2});const m=markers[name];if(m)setTimeout(()=>m.openPopup(),700);document.getElementById('map-sec').scrollIntoView({behavior:'smooth'});};
-[{num:'★',name:BASE.name,coords:BASE.coords,biome:'Base &amp; HQ'}].concat(
-  SITES.map(s=>({num:s.num,name:s.name,coords:s.coords,biome:s.biome})))
-.forEach(s=>{
+SITES.forEach((s,i)=>{
   const d=document.createElement('div');d.className='addr';
-  d.innerHTML=`<div class="nm">${s.num} · ${s.name}</div><div style="font-size:12px;color:var(--ink-dim)">${s.biome}</div><div class="co">${s.coords[0].toFixed(4)}, ${s.coords[1].toFixed(4)}</div>`;
-  d.onclick=()=>flyTo(s.coords,s.name.replace(/&amp;/g,'&'));
+  d.innerHTML=`<div class="nm"><span style="color:${s.accent}">${s.num}</span> · ${s.name}</div><div class="co">${s.coords[0].toFixed(4)}, ${s.coords[1].toFixed(4)}</div>`;
+  d.onclick=()=>{map.flyTo(s.coords,12,{duration:1.1});setTimeout(()=>markers[i].openPopup(),650);map.getContainer().scrollIntoView({behavior:'smooth',block:'center'})};
   al.appendChild(d);
 });
 </script>
