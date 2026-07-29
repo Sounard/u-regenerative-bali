@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>U-Regenerative · Bali Media Kit</title>
+<meta name="description" content="Three camera loadouts for the Bali field mission, compared line by line: what we have, a GoPro upgrade, and a full rig." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#06100e; --panel:#0a1714; --ink:#f4f1e8; --dim:#a2b1a7;
+    --aqua:#46c6b6; --gold:#e6bf7c; --line:rgba(244,241,232,.14);
+    --serif:"Fraunces",Georgia,serif; --sans:"Inter",system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.6;-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+  .serif{font-family:var(--serif)}
+  img{display:block}
+  ::selection{background:var(--aqua);color:#04110e}
+
+  nav{position:sticky;top:0;z-index:50;display:flex;justify-content:space-between;align-items:center;
+    padding:14px 28px;background:rgba(6,16,14,.9);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+  nav .logo{height:24px;opacity:.96}
+  nav .wordmark{font-family:var(--serif);font-size:18px;display:none}
+  nav .back{font-size:13px;letter-spacing:.02em;color:var(--dim)}
+  nav .back:hover{color:var(--aqua)}
+
+  header.hd{padding:12vh 6vw 6vh;max-width:1180px;margin:0 auto}
+  .kick{font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);margin-bottom:16px}
+  header.hd h1{font-family:var(--serif);font-weight:300;font-size:clamp(2.4rem,6vw,4.2rem);line-height:1.02;letter-spacing:-.02em}
+  header.hd p{margin-top:20px;font-size:1.12rem;color:var(--dim);max-width:64ch}
+  header.hd .note{margin-top:16px;font-size:.95rem;color:var(--aqua);max-width:64ch}
+
+  .wrap{max-width:1180px;margin:0 auto;padding:0 6vw 8vh}
+  .cmp-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:16px}
+  table.cmp{width:100%;min-width:760px;border-collapse:collapse}
+  table.cmp th,table.cmp td{text-align:left;padding:16px 18px;vertical-align:top;border-bottom:1px solid var(--line)}
+  table.cmp thead th{position:sticky;top:0;background:#0b1a16;border-bottom:2px solid var(--line)}
+  table.cmp thead .tname{font-family:var(--serif);font-size:1.35rem;font-weight:400}
+  table.cmp thead .price{display:block;margin-top:4px;font-size:.95rem;color:var(--aqua);font-variant-numeric:tabular-nums}
+  table.cmp thead .tag2{display:block;margin-top:2px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+  table.cmp tbody th{width:150px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);font-weight:600}
+  table.cmp td{font-size:.94rem;color:#dde3db}
+  table.cmp col.own{background:rgba(70,198,182,.04)}
+  table.cmp col.mid{background:rgba(230,191,124,.05)}
+  table.cmp tr.verdict td,table.cmp tr.verdict th{border-bottom:none;color:var(--ink);font-style:italic;font-family:var(--serif)}
+  .depth-warn{color:var(--gold)}
+
+  .np{margin-top:40px;border:1px solid var(--line);border-radius:16px;padding:26px 28px;background:rgba(10,23,20,.5)}
+  .np h2{font-family:var(--serif);font-weight:400;font-size:1.5rem;margin-bottom:14px}
+  .np li{list-style:none;padding:9px 0 9px 24px;position:relative;color:var(--dim);font-size:.96rem}
+  .np li:before{content:"";position:absolute;left:0;top:15px;width:9px;height:9px;border-radius:50%;background:var(--aqua)}
+  .np li b{color:var(--ink);font-weight:500}
+
+  .foot{text-align:center;padding:8vh 6vw;border-top:1px solid var(--line)}
+  .foot a{display:inline-flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:100px;
+    padding:13px 24px;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink);transition:.25s}
+  .foot a:hover{border-color:var(--aqua);background:var(--aqua);color:#05100d}
+  .foot .fs{margin-top:22px;font-size:12.5px;color:var(--dim)}
+</style>
+</head>
+<body>
+<nav>
+  <a href="index.html" style="display:flex;align-items:center;gap:10px">
+    <img class="logo" src="https://u-regenerative.com/assets/u-regenerative-logo-horizontal.png" alt="U-Regenerative"
+      onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
+    <span class="wordmark serif">U-Regenerative</span>
+  </a>
+  <a class="back" href="index.html">← Back to the itinerary</a>
+</nav>
+
+<header class="hd">
+  <div class="kick">Bali Field Mission · Media Kit</div>
+  <h1 class="serif">Three ways to shoot it.</h1>
+  <p>Underwater is the core of this mission, so every option is judged on one thing first: can it hold colour and depth on the reef. Prices are all-in, in euros.</p>
+  <p class="note">One rule underneath all three: below about 15 metres the red light is gone, so a video light is what gives coral its true colour, not the camera alone.</p>
+</header>
+
+<div class="wrap">
+  <div class="cmp-wrap">
+    <table class="cmp">
+      <colgroup><col><col class="own"><col class="mid"><col></colgroup>
+      <thead>
+        <tr>
+          <th></th>
+          <th><span class="tname">What we have</span><span class="price">€0</span><span class="tag2">Owned today</span></th>
+          <th><span class="tname">GoPro upgrade</span><span class="price">≈ €1,000</span><span class="tag2">The smart jump</span></th>
+          <th><span class="tname">Full rig</span><span class="price">€3–4k</span><span class="tag2">Whole mission</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th>Camera</th>
+          <td>Kodak PixPro WPZ2 (16MP, 1080p) with a phone as second angle</td>
+          <td>GoPro Hero 13 Black (5.3K); WPZ2 and phone stay as B-cams</td>
+          <td>Sony a6700 (APS-C, in-body stabilisation) with Sigma 18-50 f2.8; GoPro for water</td>
+        </tr>
+        <tr>
+          <th>Underwater</th>
+          <td>Natively waterproof, no housing needed; correct the blue shift in the edit</td>
+          <td>60m dive housing, red filter, one 2,000 lm video light on a float tray</td>
+          <td>GoPro in housing with two 4,000 lm lights and float arms, for lit coral at depth</td>
+        </tr>
+        <tr>
+          <th>Depth</th>
+          <td class="depth-warn">15m limit: shallow reef and snorkel only</td>
+          <td>60m: covers every certification dive</td>
+          <td>60m: covers every certification dive</td>
+        </tr>
+        <tr>
+          <th>Stabilisation</th>
+          <td>Phone stabilisation and steady hands</td>
+          <td>Built-in HyperSmooth</td>
+          <td>Body IBIS plus a DJI RS 3 Mini gimbal; optional Osmo Pocket 3 B-cam</td>
+        </tr>
+        <tr>
+          <th>Audio &amp; monitoring</th>
+          <td>Phone for interviews, no dedicated microphone</td>
+          <td>GoPro Media Mod, a Hollyland Lark wireless lav, earbuds to monitor</td>
+          <td>DJI Mic 2 (two transmitters) with closed-back monitoring headphones</td>
+        </tr>
+        <tr>
+          <th>Lenses &amp; filters</th>
+          <td>Fixed 4x zoom</td>
+          <td>Red dive filter; optional ultrawide lens mod</td>
+          <td>Variable ND and a polariser</td>
+        </tr>
+        <tr>
+          <th>Storage &amp; power</th>
+          <td>SD cards and spare batteries, backed up to a laptop</td>
+          <td>2x 256GB microSD, three batteries, a 1TB rugged SSD</td>
+          <td>Fast SD cards, four batteries and charger, two 2TB SSDs</td>
+        </tr>
+        <tr>
+          <th>Bag</th>
+          <td>Daypack and a dry bag</td>
+          <td>Weather-resistant 20L pack and dry bags</td>
+          <td>Peak Design 30L and a mesh dive bag</td>
+        </tr>
+        <tr class="verdict">
+          <th>Best for</th>
+          <td>Free and ready today. Shallow reef, topside and jungle. Limited to 15m, 1080p and basic sound.</td>
+          <td>Closes the depth and colour gap for the deeper dives and interviews. The affordable jump.</td>
+          <td>Cinematic story on land and true-colour coral below. The complete mission kit.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="np">
+    <h2 class="serif">Non-negotiables</h2>
+    <ul>
+      <li><b>Depth rating.</b> Recreational limit is 30m, so any housing should be rated to 40m or more. The GoPro housing is good to 60m.</li>
+      <li><b>Neutral buoyancy.</b> Add floats so the rig hovers. A heavy rig sinking into Leon's fragile Reef Stars is the one avoidable mistake.</li>
+      <li><b>Salt discipline.</b> Rinse in fresh water after every dive and never open a housing wet.</li>
+      <li><b>Practise first.</b> The opening days are certification, so book pool or shallow time before pointing a camera at coral.</li>
+      <li><b>Rent, do not buy, the top rig.</b> For one mission, hire the full setup in Bali rather than buying gear used once.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="foot">
+  <a href="index.html">← Back to the itinerary</a>
+  <div class="fs">U-Regenerative · Bali Field Mission, August 2026</div>
+</div>
+</body>
+</html>
