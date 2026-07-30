@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Flame 03 · Campfire · U-Regenerative</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:radial-gradient(70% 55% at 50% 78%,#1a0c08 0%,#0a0605 65%,#050404 100%)}
+  canvas{display:block;width:100vw;height:100vh}
+  .sw{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9;
+    font:12px "Inter",system-ui,sans-serif;letter-spacing:.12em;color:rgba(255,200,140,.4);display:flex;gap:12px;align-items:center}
+  .sw a{color:rgba(255,200,140,.55);text-decoration:none}
+  .sw a.on{color:#ffcf8a}.sw a:hover{color:#ffcf8a}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="sw"><a href="index.html">← itinerary</a><span>·</span><a href="flame.html">01</a><a href="flame2.html">02</a><a href="flame3.html" class="on">03</a></div>
+<script>
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+let W,H,DPR;
+function resize(){DPR=Math.min(devicePixelRatio||1,2);W=cv.width=innerWidth*DPR;H=cv.height=innerHeight*DPR;
+  cv.style.width=innerWidth+'px';cv.style.height=innerHeight+'px';}
+addEventListener('resize',resize);resize();
+
+function flame(cx,baseY,h,w,sway,time,phase){
+  const N=28,L=[],R=[];
+  for(let i=0;i<=N;i++){
+    const t=i/N;
+    const s=(Math.sin(t*2.4+phase+time*1.7)+0.4*Math.sin(t*5+phase*1.7+time*2.3))*sway*Math.pow(t,1.35);
+    const x=cx+s;
+    let p=(0.38+0.9*Math.sin(Math.PI*Math.pow(t,0.68)))*Math.pow(1-t,0.5);
+    if(p<0)p=0;
+    const y=baseY-t*h;
+    L.push([x-p*w,y]);R.push([x+p*w,y]);
+  }
+  ctx.beginPath();ctx.moveTo(L[0][0],L[0][1]);
+  for(let i=1;i<L.length;i++){const a=L[i-1],b=L[i];ctx.quadraticCurveTo(a[0],a[1],(a[0]+b[0])/2,(a[1]+b[1])/2);}
+  ctx.lineTo(R[R.length-1][0],R[R.length-1][1]);
+  for(let i=R.length-1;i>0;i--){const a=R[i],b=R[i-1];ctx.quadraticCurveTo(a[0],a[1],(a[0]+b[0])/2,(a[1]+b[1])/2);}
+  ctx.closePath();
+}
+function fill(baseY,h,c0,c1,c2){
+  const g=ctx.createLinearGradient(0,baseY,0,baseY-h);
+  g.addColorStop(0,c0);g.addColorStop(0.55,c1);g.addColorStop(1,c2);ctx.fillStyle=g;ctx.fill();
+}
+
+/* several dancing tongues => campfire */
+const T=[
+  {dx:-0.14,h:0.40,w:0.30,ph:0.0,sp:1.0},
+  {dx:-0.06,h:0.62,w:0.34,ph:1.7,sp:1.15},
+  {dx: 0.00,h:0.78,w:0.40,ph:0.8,sp:0.9},
+  {dx: 0.07,h:0.60,w:0.34,ph:2.6,sp:1.2},
+  {dx: 0.15,h:0.42,w:0.30,ph:3.4,sp:1.05},
+  {dx:-0.02,h:0.30,w:0.5,ph:4.1,sp:1.4}
+];
+const embers=[];
+
+function draw(){
+  const time=performance.now()/1000;
+  ctx.clearRect(0,0,W,H);
+  const cx=W/2, baseY=H*0.80, unit=Math.min(H,W*1.1);
+
+  // ground glow
+  const gl=ctx.createRadialGradient(cx,baseY,0,cx,baseY,unit*0.4);
+  gl.addColorStop(0,'rgba(255,130,40,0.30)');gl.addColorStop(0.5,'rgba(255,70,20,0.10)');gl.addColorStop(1,'rgba(255,60,20,0)');
+  ctx.fillStyle=gl;ctx.fillRect(0,0,W,H);
+
+  ctx.globalCompositeOperation='lighter';
+  T.forEach((s,i)=>{
+    const beat=0.78+0.22*Math.sin(time*2.4*s.sp+s.ph)+0.08*Math.sin(time*5.1+s.ph*2);
+    const h=unit*s.h*beat, w=unit*s.w*(0.9+0.1*beat), x=cx+unit*s.dx;
+    // outer
+    flame(x,baseY,h,w,7*DPR,time,s.ph);          fill(baseY,h,'#d62c06','#ff6f10','#ffab30');
+    // inner
+    flame(x,baseY,h*0.72,w*0.6,6*DPR,time,s.ph+1);fill(baseY,h*0.72,'#ff8a10','#ffcf25','#ffe9a0');
+  });
+  // white hot heart
+  const core=ctx.createRadialGradient(cx,baseY-unit*0.08,0,cx,baseY-unit*0.08,unit*0.16);
+  core.addColorStop(0,`rgba(255,250,225,${0.5+0.2*Math.sin(time*8)})`);core.addColorStop(1,'rgba(255,230,180,0)');
+  ctx.fillStyle=core;ctx.beginPath();ctx.ellipse(cx,baseY-unit*0.08,unit*0.16,unit*0.10,0,0,6.2832);ctx.fill();
+
+  // embers
+  if(Math.random()<0.4)embers.push({x:cx+(Math.random()-0.5)*unit*0.2,y:baseY-unit*0.1,
+    vx:(Math.random()-0.5)*0.5*DPR,vy:-(1+Math.random()*2)*DPR,life:0,max:70+Math.random()*70,r:(1+Math.random()*1.4)*DPR});
+  for(let i=embers.length-1;i>=0;i--){const e=embers[i],lt=e.life/e.max;
+    e.vx+=Math.sin(e.y*0.02+e.x)*0.03*DPR;e.vy-=0.01*DPR;e.x+=e.vx;e.y+=e.vy;e.life++;
+    if(e.life>=e.max){embers.splice(i,1);continue;}
+    const tw=0.5+0.5*Math.sin(e.life*0.4+e.x);
+    ctx.fillStyle=`rgba(255,${190-lt*120|0},${90-lt*70|0},${Math.pow(1-lt,1.5)*tw})`;
+    ctx.beginPath();ctx.arc(e.x,e.y,e.r*(1.2-lt*0.5),0,6.2832);ctx.fill();
+  }
+  ctx.globalCompositeOperation='source-over';
+  requestAnimationFrame(draw);
+}
+draw();
+</script>
+</body>
+</html>

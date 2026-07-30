@@ -7,16 +7,16 @@
 <style>
   html,body{margin:0;height:100%;background:#05060a;overflow:hidden}
   canvas{display:block;width:100vw;height:100vh}
-  .label{position:fixed;left:20px;bottom:18px;font:12px/1.5 "Inter",system-ui,sans-serif;
-    letter-spacing:.14em;text-transform:uppercase;color:rgba(255,210,150,.45);z-index:5}
-  .label a{color:rgba(255,210,150,.7);text-decoration:none}
-  .label a:hover{color:#ffd28a}
+  .sw{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9;
+    font:12px "Inter",system-ui,sans-serif;letter-spacing:.12em;color:rgba(255,210,150,.4);display:flex;gap:12px;align-items:center}
+  .sw a{color:rgba(255,210,150,.55);text-decoration:none}
+  .sw a.on{color:#ffd28a}.sw a:hover{color:#ffd28a}
   .hint{position:fixed;right:20px;bottom:18px;font:12px "Inter",system-ui,sans-serif;color:rgba(255,210,150,.3);z-index:5}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
-<div class="label"><a href="index.html">← Bali itinerary</a> · Living flame</div>
+<div class="sw"><a href="index.html">← itinerary</a><span>·</span><a href="flame.html" class="on">01</a><a href="flame2.html">02</a><a href="flame3.html">03</a></div>
 <div class="hint">move to breathe on it</div>
 <script>
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
